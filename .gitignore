@@ -1,0 +1,5 @@
+# config file
+config/database.php
+
+# test
+database/seed.php
