@@ -63,7 +63,7 @@ function requireRole(string $role): void
     if ($_SESSION['user']['role'] !== $role) {
 
         http_response_code(403);
-        exit('403 - Kamu tidak memiliki akses ke halaman ini.');
+        exit('403 - Anda tidak memiliki akses ke halaman ini.');
     }
 }
 
