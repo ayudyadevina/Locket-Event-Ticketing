@@ -21,7 +21,7 @@ function getAllEventCategories(PDO $pdo): array
 
 /*
 |--------------------------------------------------------------------------
-| GET ALL EVENTS (daftar event & nama kategori, supports searching based on event names or categories)
+| GET ALL EVENTS (daftar event & nama kategori, supports searching based on event names, categories, or locations)
 |--------------------------------------------------------------------------
 */
 
@@ -51,13 +51,15 @@ function getAllEvents(PDO $pdo, string $keyword = ''): array
 
         $sql .= " WHERE
                     e.name LIKE :event_name
-                    OR c.name LIKE :category_name";
+                    OR c.name LIKE :category_name
+                    OR e.location LIKE :location_name";
 
         $search = '%' . $keyword . '%';
 
         $params = [
             'event_name' => $search,
-            'category_name' => $search
+            'category_name' => $search,
+            'location_name' => $search
         ];
     }
 
@@ -219,3 +221,145 @@ function validateEventInput(PDO $pdo, array $input): array
     ];
 }
 
+
+/*
+|--------------------------------------------------------------------------
+| GET PUBLIC EVENTS (only published events, no cancelled/draft; supports searching based on names, categories, or locations)
+|--------------------------------------------------------------------------
+*/
+
+function getPublicEvents(PDO $pdo, string $keyword = ''): array
+{
+    $sql = "SELECT
+                e.*,
+                c.name AS category_name,
+
+                CASE
+                    WHEN NOW() < e.start_date THEN 'Upcoming'
+                    WHEN NOW() < e.end_date THEN 'Ongoing'
+                    ELSE 'Completed'
+                END AS event_status
+
+            FROM events e
+
+            INNER JOIN event_categories c
+                ON e.category_id = c.id
+
+            WHERE e.status = 'published'";
+
+    $params = [];
+
+    // Pencarian berdasarkan nama, kategori, atau lokasi
+    if ($keyword !== '') {
+
+        $sql .= " AND (
+                    e.name LIKE :event_name
+                    OR c.name LIKE :category_name
+                    OR e.location LIKE :location_name
+                  )";
+
+        $search = '%' . $keyword . '%';
+
+        $params = [
+            'event_name' => $search,
+            'category_name' => $search,
+            'location_name' => $search
+        ];
+    }
+
+    $sql .= " ORDER BY e.start_date ASC, e.id ASC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll();
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| GET PUBLIC EVENT DETAIL BY ID
+|--------------------------------------------------------------------------
+*/
+
+function getPublicEventById(PDO $pdo, int $id): ?array
+{
+    $sql = "SELECT
+                e.*,
+                c.name AS category_name,
+
+                CASE
+                    WHEN NOW() < e.start_date THEN 'Upcoming'
+                    WHEN NOW() < e.end_date THEN 'Ongoing'
+                    ELSE 'Completed'
+                END AS event_status
+
+            FROM events e
+
+            INNER JOIN event_categories c
+                ON e.category_id = c.id
+
+            WHERE e.id = :id
+                AND e.status = 'published'
+
+            LIMIT 1";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        'id' => $id
+    ]);
+
+    $event = $stmt->fetch();
+
+    return $event ?: null;
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| GET TICKET TYPES BY EVENT
+|--------------------------------------------------------------------------
+*/
+
+function getTicketTypesByEventId(PDO $pdo, int $eventId): array
+{
+    $sql = "SELECT id, event_id, name, price, quota
+            FROM ticket_types
+            WHERE event_id = :event_id
+            ORDER BY price ASC";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        'event_id' => $eventId
+    ]);
+
+    return $stmt->fetchAll();
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| VALIDATE SEARCH KEYWORD
+|--------------------------------------------------------------------------
+*/
+
+function validateSearchKeyword($input): string
+{
+    if (!is_string($input)) {
+        throw new InvalidArgumentException(
+            'Format pencarian tidak valid.'
+        );
+    }
+
+    $keyword = trim($input);
+
+    if (mb_strlen($keyword) > 150) {
+        throw new InvalidArgumentException(
+            'Kata kunci maksimal 150 karakter.'
+        );
+    }
+
+    return $keyword;
+}
