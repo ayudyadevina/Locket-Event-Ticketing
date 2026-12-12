@@ -8,6 +8,9 @@ $password = ''; // Isi password MySQL lokal
 
 $charset = 'utf8mb4';
 
+// Set PHP timezone to WIB
+date_default_timezone_set('Asia/Jakarta');
+
 // PDO connection
 $dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=$charset";
 
@@ -19,6 +22,9 @@ $options = [
 
 try {
     $pdo = new PDO($dsn, $username, $password, $options);
+
+    // Set MySQL session timezone to WIB
+    $pdo->exec("SET time_zone = '+07:00'");
 
 } catch (PDOException $e) {
     error_log($e->getMessage());
