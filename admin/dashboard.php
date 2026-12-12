@@ -26,6 +26,13 @@ $user = currentUser();
 
     <p>Login berhasil sebagai Admin.</p>
 
+    <h3>Menu Admin</h3>
+
+    <a href="events/index.php">
+        Kelola Events
+    </a>
+
+    <br><br>
     <a href="../logout.php">Logout</a>
 
 </body>

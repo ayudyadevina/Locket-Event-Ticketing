@@ -4,3 +4,5 @@ config/database.php
 
 # test
 database/seed.php
+admin/events/*-test.php
+*-test.php
