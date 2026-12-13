@@ -143,6 +143,10 @@ $error = getFlash('error');
 
                             |
 
+                            <a href="<?= BASE_URL ?>/admin/ticket-types/index.php?event_id=<?= (int) $event['id'] ?>">
+                                Kelola Tiket
+                            </a>
+
                             <!-- pesan konfirmasi sementara dg javascript -->
                             <form action="delete.php"
                                 method="POST"
@@ -160,8 +164,6 @@ $error = getFlash('error');
                                 <button type="submit">Hapus</button>
 
                             </form>
-
-                        </td>
 
                         </td>
 
