@@ -14,9 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 
 // Mengambil input dari form
-$identity = isset($_POST['identity'])
-    && is_string($_POST['identity'])
-        ? trim($_POST['identity'])
+$email = isset($_POST['email'])
+    && is_string($_POST['email'])
+        ? strtolower(trim($_POST['email']))
         : '';
 
 $password = isset($_POST['password'])
@@ -41,9 +41,15 @@ if (!verifyCsrfToken($token)) {
 
 
 // Validasi input kosong
-if ($identity === '' || $password === '') {
+if ($email === '' || $password === '') {
+    setFlash('error', 'Email dan kata sandi wajib diisi.');
 
-    setFlash('error', 'Username/email dan password wajib diisi.');
+    header('Location: ' . BASE_URL . '/login.php');
+    exit;
+}
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    setFlash('error', 'Format email tidak valid.');
 
     header('Location: ' . BASE_URL . '/login.php');
     exit;
@@ -52,18 +58,16 @@ if ($identity === '' || $password === '') {
 
 try {
 
-    // Mencari user berdasarkan username atau email
+    // Mencari user berdasarkan email
     $stmt = $pdo->prepare(
-        "SELECT id, name, username, email, password, role
-         FROM users
-         WHERE username = :username
-         OR email = :email
-         LIMIT 1"
+        "SELECT id, name, email, password, role
+        FROM users
+        WHERE email = :email
+        LIMIT 1"
     );
 
     $stmt->execute([
-        'username' => $identity,
-        'email' => $identity
+        'email' => $email
     ]);
 
     $user = $stmt->fetch();
@@ -82,7 +86,6 @@ try {
         $_SESSION['user'] = [
             'id' => (int) $user['id'],
             'name' => $user['name'],
-            'username' => $user['username'],
             'email' => $user['email'],
             'role' => $user['role']
         ];
@@ -109,7 +112,7 @@ try {
 
         setFlash(
             'error',
-            'Username/email atau password salah.'
+            'Email atau kata sandi salah.'
         );
 
         header('Location: ' . BASE_URL . '/login.php');
