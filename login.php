@@ -8,14 +8,6 @@ $success = getFlash('success');
 
 ?>
 
-<?php if ($success): ?>
-
-    <div class="alert alert-success" role="alert">
-        <?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-
-<?php endif; ?>
-
 <!DOCTYPE html>
 <html lang="id">
 
@@ -62,6 +54,13 @@ $success = getFlash('success');
         <p class="login-subtitle">
             Masuk ke akun Anda.
         </p>
+
+        <!-- Success Alert -->
+        <?php if ($success): ?>
+            <div class="alert alert-success" role="alert">
+                <?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
 
         <!-- Error Alert -->
         <?php if ($error): ?>
