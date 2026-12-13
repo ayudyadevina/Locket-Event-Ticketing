@@ -1,9 +1,10 @@
 
 <?php
 
+
 // Base URL project
 if (!defined('BASE_URL')) {
-    define('BASE_URL', '/event-ticketing');
+    define('BASE_URL', '/Locket-Event-Ticketing');
 }
 
 // Memulai session

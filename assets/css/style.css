@@ -3,3 +3,365 @@
     width: auto;
     object-fit: contain;
 }
+
+
+/* =================================
+    LOCKET LOGIN PAGE
+================================= */
+
+.login-page {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background-color: #ffffff;
+
+    /* Background dotted pattern */
+    background-image: radial-gradient(
+        circle,
+        #d2d2d2 1px,
+        transparent 1px
+    );
+    background-size: 8px 8px;
+}
+
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.login-logo {
+    margin-bottom: 28px;
+}
+
+.login-logo img {
+    width: 230px;
+    height: auto;
+    object-fit: contain;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    border: 1px solid #222222;
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+}
+
+.login-card h1 {
+    font-size: 29px;
+    font-weight: 800;
+    color: #171717;
+    margin-bottom: 3px;
+}
+
+.login-subtitle {
+    color: #777777;
+    font-size: 15px;
+    margin-bottom: 30px;
+}
+
+.login-card .form-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #222222;
+    margin-bottom: 7px;
+}
+
+.login-input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.login-input-group > i {
+    position: absolute;
+    left: 15px;
+    color: #858585;
+    z-index: 2;
+    font-size: 17px;
+}
+
+.login-input-group .form-control {
+    height: 46px;
+    border-radius: 11px;
+    border: 1px solid #dddddd;
+    padding-left: 42px;
+    padding-right: 42px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.login-input-group .form-control:focus {
+    border-color: #063fc4;
+    box-shadow: 0 0 0 2px rgba(6, 63, 196, 0.10);
+}
+
+.forgot-password,
+.login-register a {
+    color: #0642c9;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.forgot-password:hover,
+.login-register a:hover {
+    text-decoration: underline;
+}
+
+.login-button {
+    height: 48px;
+    background-color: #093dbf;
+    color: #ffffff;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 15px;
+    margin-top: 4px;
+    transition: 0.2s;
+}
+
+.login-button:hover {
+    background-color: #062f99;
+    color: #ffffff;
+}
+
+.login-register {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 14px;
+    color: #222222;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 13px;
+    background: none;
+    border: none;
+    color: #858585;
+    z-index: 3;
+    cursor: pointer;
+    font-size: 17px;
+}
+
+#loginError {
+    font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .login-card {
+        padding: 25px 20px;
+    }
+
+    .login-card h1 {
+        font-size: 23px;
+    }
+
+    .login-logo img {
+        width: 190px;
+    }
+}
+
+/* Login form validation */
+.was-validated .login-input-group:has(.form-control:invalid) + .invalid-feedback {
+    display: block;
+}
+
+.was-validated .login-input-group .form-control:invalid {
+    border-color: #dc3545;
+}
+
+
+/* =================================
+   LOCKET SIGNUP PAGE
+================================= */
+
+.signup-page {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background-color: #ffffff;
+
+    background-image: radial-gradient(
+        circle,
+        #d2d2d2 1px,
+        transparent 1px
+    );
+    background-size: 8px 8px;
+}
+
+.signup-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 35px 20px;
+}
+
+.signup-logo {
+    margin-bottom: 24px;
+}
+
+.signup-logo img {
+    width: 220px;
+    height: auto;
+    object-fit: contain;
+}
+
+.signup-card {
+    width: 100%;
+    max-width: 500px;
+    background: #ffffff;
+    border: 1px solid #222222;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+}
+
+.signup-card h1 {
+    font-size: 29px;
+    font-weight: 800;
+    color: #171717;
+    margin-bottom: 3px;
+}
+
+.signup-subtitle {
+    color: #777777;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.signup-card .form-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #222222;
+    margin-bottom: 6px;
+}
+
+.signup-input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.signup-input-group > i {
+    position: absolute;
+    left: 14px;
+    color: #555555;
+    z-index: 2;
+    font-size: 17px;
+}
+
+.signup-input-group .form-control {
+    height: 46px;
+    border-radius: 11px;
+    border: 1px solid #dddddd;
+    padding-left: 39px;
+    padding-right: 42px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.signup-input-group .form-control:focus {
+    border-color: #063fc4;
+    box-shadow: 0 0 0 2px rgba(6, 63, 196, 0.10);
+}
+
+.signup-input-group .form-control::placeholder {
+    color: #858585;
+}
+
+.signup-terms {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    color: #222222;
+}
+
+.signup-terms .form-check-input {
+    width: 19px;
+    height: 19px;
+    margin-top: 1px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.signup-terms a {
+    color: #0642c9;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.signup-terms a:hover {
+    text-decoration: underline;
+}
+
+.signup-button {
+    height: 46px;
+    background-color: #093dbf;
+    color: #ffffff;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+.signup-button:hover {
+    background-color: #062f99;
+    color: #ffffff;
+}
+
+.signup-login {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 14px;
+    color: #222222;
+}
+
+.signup-login a {
+    color: #0642c9;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.signup-login a:hover {
+    text-decoration: underline;
+}
+
+/* Password Toggle */
+.signup-input-group .toggle-password {
+    position: absolute;
+    right: 13px;
+    background: none;
+    border: none;
+    color: #858585;
+    z-index: 3;
+    cursor: pointer;
+    font-size: 17px;
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+
+    .signup-card {
+        padding: 25px 20px;
+    }
+
+    .signup-card h1 {
+        font-size: 23px;
+    }
+
+    .signup-logo img {
+        width: 190px;
+    }
+
+    .signup-wrapper {
+        padding: 25px 15px;
+    }
+}
