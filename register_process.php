@@ -136,7 +136,7 @@ if ($password !== $passwordConfirmation) {
 
 if ($terms !== '1') {
     registerError(
-        'Kamu harus menyetujui Syarat & Ketentuan dan Kebijakan Privasi.'
+        'Anda harus menyetujui Syarat & Ketentuan dan Kebijakan Privasi.'
     );
 }
 
@@ -198,7 +198,7 @@ try {
     // Registrasi berhasil
     setFlash(
         'success',
-        'Registrasi berhasil! Silakan masuk menggunakan email kamu.'
+        'Registrasi berhasil! Silakan masuk menggunakan email terdaftar.'
     );
 
     header('Location: ' . BASE_URL . '/login.php');
