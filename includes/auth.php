@@ -2,9 +2,12 @@
 <?php
 
 
-// Base URL project
+// Dynamic base URL
 if (!defined('BASE_URL')) {
-    define('BASE_URL', '/Locket-Event-Ticketing');
+    $documentRoot = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT']));
+    $projectRoot = str_replace('\\', '/', realpath(__DIR__ . '/..'));
+
+    define('BASE_URL', substr($projectRoot, strlen($documentRoot)));
 }
 
 // Memulai session
