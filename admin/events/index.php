@@ -9,7 +9,7 @@ $layout = 'admin';
 $activePage = 'events';
 $pageTitle = 'Kelola Event | LOCKET';
 $adminSearchPlaceholder = 'Cari Event';
-$extraStyles = ['assets/css/admin-events.css'];
+$extraStyles = ['assets/css/admin-event.css'];
 
 $initialKeyword = isset($_GET['q']) && is_string($_GET['q'])
     ? trim($_GET['q'])
@@ -246,6 +246,6 @@ require_once __DIR__ . '/../../includes/header.php';
 </div>
 
 <?php
-$extraScripts = ['assets/js/admin-events.js'];
+$extraScripts = ['assets/js/admin-event.js'];
 require_once __DIR__ . '/../../includes/footer.php';
 ?>
