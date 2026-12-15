@@ -13,6 +13,9 @@ $layout = $layout ?? 'public';
 $pageTitle = $pageTitle ?? 'LOCKET | Your Ticket to Every Moment';
 $activePage = $activePage ?? '';
 $baseUrl = rtrim(BASE_URL, '/');
+$adminSearchPlaceholder = $adminSearchPlaceholder ?? 'Cari data...';
+$adminSearchAction = $adminSearchAction ?? ($_SERVER['PHP_SELF'] ?? '');
+$extraStyles = is_array($extraStyles ?? null) ? $extraStyles : [];
 $headerUser = currentUser();
 
 $adminNavigation = [
@@ -70,6 +73,12 @@ $adminNavigation = [
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
+    <?php if ($layout === 'admin' && $activePage === 'dashboard'): ?>
+        <link
+            rel="stylesheet"
+            href="<?= locketEscape($baseUrl . '/assets/css/admin-dashboard.css') ?>"
+        >
+    <?php endif; ?>
 
     <style>
         :root {
@@ -580,6 +589,11 @@ $adminNavigation = [
             <link rel="stylesheet" href="<?= locketEscape($baseUrl . '/' . ltrim($stylesheet, '/')) ?>">
         <?php endforeach; ?>
     <?php endif; ?>
+
+    <?php foreach ($extraStyles as $stylesheet): ?>
+    <link rel="stylesheet" href="<?= locketEscape($stylesheet) ?>">
+<?php endforeach; ?>
+
 </head>
 
 <body class="<?= $layout === 'admin' ? 'admin-page' : 'public-page' ?>">
@@ -654,7 +668,7 @@ $adminNavigation = [
 
                 <form
                     class="admin-search"
-                    action="<?= locketEscape($_SERVER['PHP_SELF'] ?? '') ?>"
+                    action="<?= locketEscape($adminSearchAction) ?>"
                     method="GET"
                     role="search"
                 >
@@ -666,7 +680,7 @@ $adminNavigation = [
                             class="form-control"
                             type="search"
                             name="q"
-                            placeholder="Cari data..."
+                            placeholder="<?= locketEscape($adminSearchPlaceholder) ?>"
                             value="<?= locketEscape($_GET['q'] ?? '') ?>"
                             aria-label="Cari data"
                         >
