@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/alert.php';
 require_once __DIR__ . '/auth.php';
 
 if (!function_exists('locketEscape')) {
@@ -693,7 +694,14 @@ $adminNavigation = [
                 </div>
             </header>
 
-            <main class="admin-content">
+        <main class="admin-content">
+
+            <div
+                id="locketAlertContainer"
+                class="lk-alert-container"
+                aria-live="polite"
+                aria-atomic="true"
+            ></div>
 
 <?php else: ?>
 
@@ -784,5 +792,12 @@ $adminNavigation = [
     </nav>
 
     <main class="public-main">
+
+        <div
+            id="locketAlertContainer"
+            class="lk-alert-container"
+            aria-live="polite"
+            aria-atomic="true"
+        ></div>
 
 <?php endif; ?>
