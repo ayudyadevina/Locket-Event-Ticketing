@@ -239,8 +239,31 @@
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(var(--dashboard-chart-count, 7), minmax(0, 1fr));
+    gap: clamp(1px, .3vw, 6px);
+}
+
+.dashboard-chart--30-days .dashboard-chart-value {
+    display: none;
+}
+
+.dashboard-chart--30-days .dashboard-chart-day {
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.dashboard-chart-empty {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    color: #777;
+    font-size: 12px;
+    text-align: center;
+    pointer-events: none;
 }
 
 .dashboard-chart-column {
@@ -523,7 +546,7 @@
     }
 
     .dashboard-chart-bars {
-        gap: 3px;
+        gap: 1px;
     }
 
     .dashboard-chart-day {

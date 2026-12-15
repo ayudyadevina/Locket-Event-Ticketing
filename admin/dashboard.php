@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/dashboard_functions.php';
 
 // Proteksi halaman dashboard admin.
 requireAdmin();
@@ -14,7 +16,7 @@ $baseUrl = rtrim(BASE_URL, '/');
 $admin = currentUser() ?: [];
 
 // CSS khusus dashboard dimuat melalui shared header.
-$extraStyles = [$baseUrl . '/assets/css/dashboard.css'];
+$extraStyles = ['assets/css/dashboard.css'];
 
 // Search pada topbar diarahkan ke halaman pengelolaan event.
 $adminSearchPlaceholder = 'Cari Event';
@@ -36,6 +38,22 @@ $adminSearchAction = $baseUrl . '/admin/events/index.php';
 | Tidak ada query database di file UI ini agar tidak menduplikasi pekerjaan BE.
 */
 
+$selectedRange = (string) ($_GET['range'] ?? '7');
+if (!in_array($selectedRange, ['7', '30'], true)) {
+    $selectedRange = '7';
+}
+
+try {
+    $dashboardData = getAdminDashboardData($pdo, (int) $selectedRange);
+    $dashboardStats = $dashboardData['stats'];
+    $featuredEvent = $dashboardData['featuredEvent'];
+    $recentEvents = $dashboardData['recentEvents'];
+    $weeklyChart = $dashboardData['weeklyChart'];
+    $recentBookings = $dashboardData['recentBookings'];
+} catch (PDOException $e) {
+    error_log($e->getMessage());
+}
+
 $defaultStats = [
     'total_events' => 0,
     'total_ticket_types' => 0,
@@ -52,26 +70,32 @@ $featuredEvent = is_array($featuredEvent ?? null) ? $featuredEvent : null;
 $recentEvents = is_array($recentEvents ?? null) ? array_slice($recentEvents, 0, 3) : [];
 $recentBookings = is_array($recentBookings ?? null) ? array_slice($recentBookings, 0, 5) : [];
 
-$defaultWeeklyChart = [
-    'Sen' => 0,
-    'Sel' => 0,
-    'Rab' => 0,
-    'Kam' => 0,
-    'Jum' => 0,
-    'Sab' => 0,
-    'Min' => 0,
-];
+// Grafik selalu memiliki tepat 7 atau 30 titik tanggal, termasuk hari tanpa penjualan.
+$weeklyChart = is_array($weeklyChart ?? null) ? $weeklyChart : [];
 
-$weeklyChart = is_array($weeklyChart ?? null)
-    ? array_merge($defaultWeeklyChart, $weeklyChart)
-    : $defaultWeeklyChart;
+if (count($weeklyChart) !== (int) $selectedRange) {
+    $today = new DateTimeImmutable('today');
+    $startDate = $today->modify('-' . ((int) $selectedRange - 1) . ' days');
+    $weeklyChart = [];
 
-$selectedRange = (string) ($_GET['range'] ?? '7');
-if (!in_array($selectedRange, ['7', '30'], true)) {
-    $selectedRange = '7';
+    for ($index = 0; $index < (int) $selectedRange; $index++) {
+        $date = $startDate->modify('+' . $index . ' days');
+        $weeklyChart[] = [
+            'date' => $date->format('Y-m-d'),
+            'label' => $date->format('d/m'),
+            'quantity' => 0,
+        ];
+    }
 }
 
-$chartMaxValue = max(1, max(array_map('intval', array_values($weeklyChart))));
+$chartQuantities = array_map(
+    static fn ($point): int => max(0, (int) ($point['quantity'] ?? 0)),
+    $weeklyChart
+);
+$chartMaxValue = max(1, ...$chartQuantities);
+$chartAxisMax = max(4, (int) (ceil($chartMaxValue / 4) * 4));
+$chartAxisSteps = range($chartAxisMax, 0, (int) ($chartAxisMax / 4));
+$hasChartData = max($chartQuantities) > 0;
 
 $formatCurrency = static function ($value): string {
     return 'Rp' . number_format((float) $value, 2, ',', '.');
@@ -228,13 +252,15 @@ require_once __DIR__ . '/../includes/header.php';
             </form>
         </div>
 
-        <div class="dashboard-chart" role="img" aria-label="Grafik jumlah tiket terjual per hari">
+        <div
+            class="dashboard-chart <?= $selectedRange === '30' ? 'dashboard-chart--30-days' : 'dashboard-chart--7-days' ?>"
+            role="img"
+            aria-label="Grafik jumlah tiket terjual selama <?= (int) $selectedRange ?> hari terakhir"
+        >
             <div class="dashboard-chart-y-axis" aria-hidden="true">
-                <span>100</span>
-                <span>75</span>
-                <span>50</span>
-                <span>25</span>
-                <span>0</span>
+                <?php foreach ($chartAxisSteps as $tick): ?>
+                    <span><?= number_format($tick, 0, ',', '.') ?></span>
+                <?php endforeach; ?>
             </div>
 
             <div class="dashboard-chart-plot">
@@ -242,13 +268,28 @@ require_once __DIR__ . '/../includes/header.php';
                     <span></span><span></span><span></span><span></span><span></span>
                 </div>
 
-                <div class="dashboard-chart-bars">
-                    <?php foreach ($weeklyChart as $day => $quantity): ?>
+                <?php if (!$hasChartData): ?>
+                    <div class="dashboard-chart-empty">
+                        Belum ada tiket terjual pada periode ini.
+                    </div>
+                <?php endif; ?>
+
+                <div
+                    class="dashboard-chart-bars"
+                    style="--dashboard-chart-count: <?= count($weeklyChart) ?>;"
+                >
+                    <?php foreach ($weeklyChart as $index => $point): ?>
                         <?php
-                        $quantity = max(0, (int) $quantity);
+                        $quantity = max(0, (int) ($point['quantity'] ?? 0));
+                        $date = (string) ($point['date'] ?? '');
+                        $label = (string) ($point['label'] ?? '');
                         $barHeight = $quantity > 0
-                            ? max(3, (int) round(($quantity / $chartMaxValue) * 100))
+                            ? max(3, (int) round(($quantity / $chartAxisMax) * 100))
                             : 0;
+                        $showLabel = $selectedRange === '7'
+                            || $index === 0
+                            || (($index + 1) % 5 === 0)
+                            || $index === (count($weeklyChart) - 1);
                         ?>
                         <div class="dashboard-chart-column">
                             <span class="dashboard-chart-value"><?= $quantity > 0 ? $quantity : '' ?></span>
@@ -256,10 +297,10 @@ require_once __DIR__ . '/../includes/header.php';
                                 <div
                                     class="dashboard-chart-bar"
                                     style="height: <?= $barHeight ?>%;"
-                                    title="<?= locketEscape($day . ': ' . $quantity . ' tiket') ?>"
+                                    title="<?= locketEscape($date . ': ' . $quantity . ' tiket') ?>"
                                 ></div>
                             </div>
-                            <span class="dashboard-chart-day"><?= locketEscape($day) ?></span>
+                            <span class="dashboard-chart-day"><?= $showLabel ? locketEscape($label) : '' ?></span>
                         </div>
                     <?php endforeach; ?>
                 </div>
