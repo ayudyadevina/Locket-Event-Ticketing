@@ -99,11 +99,61 @@ try {
         // Redirect berdasarkan role
         if ($user['role'] === 'admin') {
 
+            // Admin selalu menuju dashboard
+            unset($_SESSION['_intended_booking']);
+
             header('Location: ' . BASE_URL . '/admin/dashboard.php');
             exit;
 
         } else {
 
+            // Ambil tujuan booking yang tersimpan
+            $intendedBooking = $_SESSION['_intended_booking'] ?? null;
+
+            // Hapus agar tidak digunakan berulang kali
+            unset($_SESSION['_intended_booking']);
+
+            $intendedEventId = false;
+
+            // Pastikan data session valid dan belum kedaluwarsa
+            if (
+                is_array($intendedBooking) &&
+                isset(
+                    $intendedBooking['event_id'],
+                    $intendedBooking['created_at']
+                ) &&
+                is_numeric($intendedBooking['created_at'])
+            ) {
+
+                $age = time() - (int) $intendedBooking['created_at'];
+
+                // Tujuan booking berlaku selama 30 menit
+                if ($age >= 0 && $age <= 1800) {
+
+                    $intendedEventId = filter_var(
+                        $intendedBooking['event_id'],
+                        FILTER_VALIDATE_INT,
+                        [
+                            'options' => [
+                                'min_range' => 1
+                            ]
+                        ]
+                    );
+                }
+            }
+
+            // Kembalikan customer ke halaman pemesanan
+            if ($intendedEventId !== false) {
+
+                header(
+                    'Location: ' . BASE_URL
+                    . '/booking/create.php?event_id=' . $intendedEventId
+                );
+
+                exit;
+            }
+
+            // Default jika login biasa
             header('Location: ' . BASE_URL . '/index.php');
             exit;
         }

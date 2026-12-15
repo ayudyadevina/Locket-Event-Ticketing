@@ -1,5 +1,4 @@
-# config file
-config/database.php
+# Local database credentials
 /config/database.local.php
 
 .env

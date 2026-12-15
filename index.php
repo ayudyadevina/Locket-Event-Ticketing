@@ -260,6 +260,7 @@ require_once __DIR__ . '/includes/header.php';
         </section>
 
         
+        
         <section id="kategori" class="lk-section lk-category-section">
 
             <div class="lk-section__heading">
@@ -273,45 +274,26 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
 
-            
-        <section id="kategori" class="lk-section lk-category-section">
-
-            <div class="lk-section__heading">
-                <div>
-                    <span class="lk-section__eyebrow">
-                        TEMUKAN YANG KAMU SUKA
-                    </span>
-                    <h2 class="lk-section-title">
-                        Jelajahi Kategori
-                    </h2>
-                </div>
-            </div>
-
-            <div class="lk-category-list"
-                style="display:flex; flex-direction:row; gap:14px; width:100%;">
-
+            <div class="lk-category-list">
                 <?php foreach ($landingCategories as $category): ?>
-
                     <a
                         class="lk-category"
                         href="<?= BASE_URL ?>/index.php?q=<?= rawurlencode($category['query']) ?>"
-                        style="flex:1 1 0; width:20%; min-width:0;"
                     >
-                        <i class="bi <?= locketLandingEscape($category['icon']) ?>"></i>
+                        <i
+                            class="bi <?= locketLandingEscape($category['icon']) ?>"
+                            aria-hidden="true"
+                        ></i>
 
                         <span>
                             <?= locketLandingEscape($category['label']) ?>
                         </span>
                     </a>
-
                 <?php endforeach; ?>
-
             </div>
 
-        </section>
+</section>
 
-
-        </section>
 
 
         <section id="event-terdekat" class="lk-section">

@@ -1,0 +1,666 @@
+
+/* ==========================================
+   LOCKET - EVENT DETAIL PAGE
+========================================== */
+
+@font-face {
+    font-family: "MADE TOMMY";
+    src: url("../fonts/MADE%20TOMMY/MADE%20TOMMY%20Regular_PERSONAL%20USE.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "MADE TOMMY";
+    src: url("../fonts/MADE%20TOMMY/MADE%20TOMMY%20Medium_PERSONAL%20USE.otf") format("opentype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "MADE TOMMY";
+    src: url("../fonts/MADE%20TOMMY/MADE%20TOMMY%20Bold_PERSONAL%20USE.otf") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "MADE TOMMY";
+    src: url("../fonts/MADE%20TOMMY/MADE%20TOMMY%20ExtraBold_PERSONAL%20USE.otf") format("opentype");
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+.lk-event-detail-page {
+    --lk-primary: #0237B9;
+    --lk-primary-dark: #002D99;
+    --lk-secondary: #E9F1FC;
+    --lk-text: #171717;
+    --lk-muted: #777777;
+    --lk-border: #E4E8EF;
+
+    width: 100%;
+    padding: 30px 0 65px;
+    background: #fff;
+    color: var(--lk-text);
+    font-family: "Poppins", Arial, sans-serif;
+}
+
+.lk-detail-container {
+    width: min(1240px, calc(100% - 48px));
+    margin: 0 auto;
+}
+
+/* BREADCRUMB */
+
+.lk-detail-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 27px;
+    color: #929292;
+    font-size: 12px;
+}
+
+.lk-detail-breadcrumb a {
+    color: var(--lk-primary);
+    font-weight: 500;
+}
+
+.lk-detail-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.lk-detail-breadcrumb i {
+    font-size: 10px;
+}
+
+.lk-detail-breadcrumb span {
+    color: #777;
+}
+
+/* MAIN LAYOUT */
+
+.lk-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    align-items: start;
+    gap: 30px;
+}
+
+.lk-detail-main {
+    min-width: 0;
+}
+
+/* POSTER */
+
+.lk-detail-poster {
+    width: 100%;
+    aspect-ratio: 16 / 8.5;
+    min-height: 260px;
+    max-height: 460px;
+    overflow: hidden;
+    border: 1px solid var(--lk-border);
+    border-radius: 16px;
+    background: #F3F6FC;
+}
+
+.lk-detail-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lk-detail-poster-placeholder {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 25px;
+    color: #fff;
+    text-align: center;
+    background: linear-gradient(135deg, #0237B9, #1684E8);
+}
+
+.lk-detail-poster-placeholder i {
+    font-size: 55px;
+}
+
+.lk-detail-poster-placeholder span {
+    font-family: "MADE TOMMY", sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.lk-detail-poster-placeholder small {
+    font-size: 13px;
+}
+
+/* EVENT HEADING */
+
+.lk-detail-heading {
+    padding: 25px 0 23px;
+    border-bottom: 1px solid var(--lk-border);
+}
+
+.lk-detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 13px;
+}
+
+.lk-detail-status,
+.lk-detail-category {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.lk-detail-status.is-upcoming {
+    color: var(--lk-primary);
+    background: var(--lk-secondary);
+}
+
+.lk-detail-status.is-ongoing {
+    color: #16834B;
+    background: #E5F7ED;
+}
+
+.lk-detail-status.is-completed {
+    color: #666;
+    background: #EEEEEE;
+}
+
+.lk-detail-category {
+    color: #555;
+    background: #F3F4F6;
+}
+
+.lk-detail-title {
+    margin: 0 0 15px;
+    color: #111;
+    font-family: "MADE TOMMY", "Poppins", sans-serif;
+    font-size: clamp(26px, 3vw, 37px);
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.lk-detail-quick-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.lk-detail-quick-info span {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: #666;
+    font-size: 13px;
+}
+
+.lk-detail-quick-info i {
+    color: var(--lk-primary);
+    font-size: 16px;
+}
+
+/* CONTENT SECTIONS */
+
+.lk-detail-section {
+    padding: 25px 0;
+    border-bottom: 1px solid var(--lk-border);
+}
+
+.lk-detail-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.lk-detail-section-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    color: var(--lk-primary);
+    background: var(--lk-secondary);
+    font-size: 19px;
+}
+
+.lk-detail-section-heading h2 {
+    margin: 0;
+    font-family: "MADE TOMMY", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.lk-detail-section-heading p {
+    margin: 4px 0 0;
+    color: var(--lk-muted);
+    font-size: 12px;
+}
+
+.lk-detail-description {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+/* TICKET LIST */
+
+.lk-ticket-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.lk-ticket-tier {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 19px 21px;
+    border: 1px solid #DDE3ED;
+    border-radius: 13px;
+    background: #fff;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.lk-ticket-tier:hover {
+    border-color: var(--lk-primary);
+    box-shadow: 0 5px 18px rgba(2, 55, 185, .07);
+}
+
+.lk-ticket-tier__info {
+    min-width: 0;
+}
+
+.lk-ticket-tier__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 8px;
+}
+
+.lk-ticket-tier__title h3 {
+    margin: 0;
+    color: #171717;
+    font-family: "MADE TOMMY", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.lk-ticket-tier__info p {
+    margin: 0;
+    color: #888;
+    font-size: 12px;
+}
+
+.lk-ticket-status {
+    display: inline-flex;
+    padding: 5px 9px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.lk-ticket-status.is-available {
+    color: #16834B;
+    background: #E5F7ED;
+}
+
+.lk-ticket-status.is-sold {
+    color: #C03939;
+    background: #FDEAEA;
+}
+
+.lk-ticket-tier__purchase {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 18px;
+}
+
+.lk-ticket-price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+}
+
+.lk-ticket-price small {
+    color: #888;
+    font-size: 10px;
+}
+
+.lk-ticket-price strong {
+    color: var(--lk-primary);
+    font-family: "MADE TOMMY", sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* SIDEBAR */
+
+.lk-detail-sidebar {
+    position: sticky;
+    top: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.lk-detail-card {
+    padding: 23px;
+    border: 1px solid #DDE3ED;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(20, 44, 90, .04);
+}
+
+.lk-detail-card-title {
+    margin: 0 0 22px;
+    font-family: "MADE TOMMY", sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.lk-detail-info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-bottom: 20px;
+}
+
+.lk-detail-info-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 37px;
+    height: 37px;
+    border-radius: 9px;
+    color: var(--lk-primary);
+    background: var(--lk-secondary);
+    font-size: 17px;
+}
+
+.lk-detail-info-row div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.lk-detail-info-row small,
+.lk-detail-category-info small {
+    color: #929292;
+    font-size: 11px;
+}
+
+.lk-detail-info-row strong,
+.lk-detail-category-info strong {
+    color: #222;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.lk-detail-divider {
+    height: 1px;
+    margin: 19px 0;
+    background: var(--lk-border);
+}
+
+.lk-detail-category-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* PURCHASE CARD */
+
+.lk-detail-purchase-card {
+    border-color: #D8E4FF;
+    background: linear-gradient(145deg, #F5F8FF, #FFFFFF);
+}
+
+.lk-detail-purchase-label {
+    color: #777;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.lk-detail-purchase-card h2 {
+    margin: 7px 0 3px;
+    color: var(--lk-primary);
+    font-family: "MADE TOMMY", sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.lk-detail-purchase-card > small {
+    display: block;
+    margin-bottom: 19px;
+    color: #888;
+    font-size: 11px;
+}
+
+/* BUTTON */
+
+.lk-detail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 45px;
+    padding: 11px 19px;
+    border: 1px solid var(--lk-primary);
+    border-radius: 9px;
+    color: #fff;
+    background: var(--lk-primary);
+    font-family: "MADE TOMMY", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+    cursor: pointer;
+}
+
+.lk-detail-button:hover {
+    color: #fff;
+    background: var(--lk-primary-dark);
+    border-color: var(--lk-primary-dark);
+    transform: translateY(-1px);
+}
+
+.lk-detail-button--small {
+    min-height: 39px;
+    padding: 9px 13px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.lk-detail-button.is-disabled {
+    color: #888;
+    border-color: #E1E1E1;
+    background: #EDEDED;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.lk-detail-button.is-disabled:hover {
+    color: #888;
+    border-color: #E1E1E1;
+    background: #EDEDED;
+}
+
+.lk-ticket-empty,
+.lk-detail-error {
+    padding: 40px 20px;
+    border: 1px dashed #D8DEE9;
+    border-radius: 14px;
+    background: #FAFBFE;
+    text-align: center;
+}
+
+.lk-ticket-empty > i,
+.lk-detail-error__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    color: var(--lk-primary);
+    background: var(--lk-secondary);
+    font-size: 27px;
+}
+
+.lk-ticket-empty h3,
+.lk-detail-error h1 {
+    margin: 0 0 8px;
+    font-family: "MADE TOMMY", sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.lk-ticket-empty p,
+.lk-detail-error p {
+    margin: 0 0 18px;
+    color: #888;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.lk-detail-error {
+    max-width: 650px;
+    margin: 70px auto;
+    padding: 55px 25px;
+    border-style: solid;
+    background: #fff;
+}
+
+.lk-detail-error__icon {
+    border: 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 991.98px) {
+
+    .lk-detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lk-detail-sidebar {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+
+}
+
+@media (max-width: 767.98px) {
+
+    .lk-event-detail-page {
+        padding-top: 20px;
+    }
+
+    .lk-detail-container {
+        width: calc(100% - 30px);
+    }
+
+    .lk-detail-poster {
+        aspect-ratio: 4 / 3;
+        min-height: 200px;
+    }
+
+    .lk-detail-title {
+        font-size: 27px;
+    }
+
+    .lk-detail-quick-info {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .lk-ticket-tier {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .lk-ticket-tier__purchase {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .lk-detail-sidebar {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .lk-detail-breadcrumb {
+        font-size: 10px;
+        gap: 7px;
+    }
+
+    .lk-detail-title {
+        font-size: 24px;
+    }
+
+    .lk-detail-section-heading h2 {
+        font-size: 17px;
+    }
+
+    .lk-detail-card {
+        padding: 18px;
+    }
+
+    .lk-ticket-tier {
+        padding: 16px;
+    }
+
+    .lk-ticket-tier__purchase {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .lk-ticket-price {
+        align-items: flex-start;
+    }
+
+    .lk-ticket-tier__purchase .lk-detail-button {
+        width: 100%;
+    }
+
+}
