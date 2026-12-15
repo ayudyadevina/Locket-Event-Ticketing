@@ -4,13 +4,34 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/event_functions.php';
 
-// Hanya admin yang boleh mengakses halaman tambah event (NFR-06)
 requireAdmin();
+
+$event = null;
+$isEditing = false;
+
+if (array_key_exists('id', $_GET)) {
+    $eventId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+    if (!$eventId || $eventId < 1) {
+        http_response_code(400);
+        exit('ID event tidak valid.');
+    }
+
+    $event = getEventById($pdo, $eventId);
+
+    if (!$event) {
+        http_response_code(404);
+        exit('Event tidak ditemukan.');
+    }
+
+    $isEditing = true;
+}
 
 $layout = 'admin';
 $activePage = 'events';
-$pageTitle = 'Tambah Event | LOCKET';
+$pageTitle = ($isEditing ? 'Edit Event' : 'Tambah Event') . ' | LOCKET';
 $baseUrl = rtrim(BASE_URL, '/');
+$extraScripts = ['assets/js/event-form-validation.js'];
 
 $categories = [];
 $alertError = null;
@@ -22,19 +43,24 @@ try {
     $alertError = 'Gagal memuat kategori event dari database.';
 }
 
-$extraScripts = is_array($extraScripts ?? null)
-    ? $extraScripts
-    : [];
+$escape = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+$toDateTimeLocal = static function ($value): string {
+    if (!$value) return '';
 
-$extraScripts[] = 'assets/js/event-form-validation.js';
+    try {
+        return (new DateTimeImmutable($value))->format('Y-m-d\TH:i');
+    } catch (Throwable $e) {
+        return '';
+    }
+};
 
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div class="lk-admin-header mb-0">
-        <h1>Tambah Event</h1>
-        <p>Lengkapi formulir berikut untuk mempublikasikan event baru di LOCKET.</p>
+        <h1><?= $isEditing ? 'Edit Event' : 'Tambah Event' ?></h1>
+        <p><?= $isEditing ? 'Perbarui informasi event yang sudah tersimpan.' : 'Lengkapi formulir berikut untuk mempublikasikan event baru di LOCKET.' ?></p>
     </div>
     <a href="<?= $baseUrl ?>/admin/events/index.php" class="btn btn-outline-dark">
         <i class="bi bi-arrow-left me-1"></i>Kembali ke Daftar Event
@@ -43,27 +69,27 @@ require_once __DIR__ . '/../../includes/header.php';
 
 <?php require __DIR__ . '/../../includes/alert.php'; ?>
 
+<?php if ($alertError): ?>
+    <div class="alert alert-danger" role="alert"><?= $escape($alertError) ?></div>
+<?php endif; ?>
+
 <div class="lk-admin-card">
-    <!-- Form sesuai kontrak Catatan FE-BE: action store.php, method POST -->
     <form
-        action="store.php"
+        action="<?= $isEditing ? 'update.php' : 'store.php' ?>"
         method="POST"
-        id="createEventForm"
+        id="eventForm"
         data-lk-validate="event"
-        novalidate
         data-event-form
+        novalidate
     >
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>"
-        >
+        <input type="hidden" name="csrf_token" value="<?= $escape(csrfToken()) ?>">
+        <?php if ($isEditing): ?>
+            <input type="hidden" name="id" value="<?= (int) $event['id'] ?>">
+        <?php endif; ?>
 
         <div class="row g-3">
             <div class="col-12">
-                <label for="eventName" class="form-label fw-semibold">
-                    Nama Event <span class="text-danger">*</span>
-                </label>
+                <label for="eventName" class="form-label fw-semibold">Nama Event <span class="text-danger">*</span></label>
                 <input
                     type="text"
                     class="form-control"
@@ -71,20 +97,19 @@ require_once __DIR__ . '/../../includes/header.php';
                     name="name"
                     maxlength="150"
                     placeholder="Contoh: Soundwave Festival 2027"
+                    value="<?= $escape($event['name'] ?? '') ?>"
                     required
                 >
                 <div class="invalid-feedback">Nama event wajib diisi (maksimal 150 karakter).</div>
             </div>
 
             <div class="col-md-6">
-                <label for="eventCategory" class="form-label fw-semibold">
-                    Kategori <span class="text-danger">*</span>
-                </label>
+                <label for="eventCategory" class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
                 <select class="form-select" id="eventCategory" name="category_id" required>
                     <option value="">Pilih kategori</option>
                     <?php foreach ($categories as $category): ?>
-                        <option value="<?= (int) $category['id'] ?>">
-                            <?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?>
+                        <option value="<?= (int) $category['id'] ?>" <?= (int) ($event['category_id'] ?? 0) === (int) $category['id'] ? 'selected' : '' ?>>
+                            <?= $escape($category['name']) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -92,9 +117,7 @@ require_once __DIR__ . '/../../includes/header.php';
             </div>
 
             <div class="col-md-6">
-                <label for="eventLocation" class="form-label fw-semibold">
-                    Lokasi <span class="text-danger">*</span>
-                </label>
+                <label for="eventLocation" class="form-label fw-semibold">Lokasi <span class="text-danger">*</span></label>
                 <input
                     type="text"
                     class="form-control"
@@ -102,78 +125,47 @@ require_once __DIR__ . '/../../includes/header.php';
                     name="location"
                     maxlength="150"
                     placeholder="Contoh: Surabaya"
+                    value="<?= $escape($event['location'] ?? '') ?>"
                     required
                 >
                 <div class="invalid-feedback">Lokasi event wajib diisi (maksimal 150 karakter).</div>
             </div>
 
             <div class="col-md-6">
-                <label for="eventStart" class="form-label fw-semibold">
-                    Tanggal &amp; Waktu Mulai <span class="text-danger">*</span>
-                </label>
-                <input
-                    type="datetime-local"
-                    class="form-control"
-                    id="eventStart"
-                    name="start_date"
-                    required
-                >
+                <label for="eventStart" class="form-label fw-semibold">Tanggal &amp; Waktu Mulai <span class="text-danger">*</span></label>
+                <input type="datetime-local" class="form-control" id="eventStart" name="start_date" value="<?= $escape($toDateTimeLocal($event['start_date'] ?? null)) ?>" required>
                 <div class="invalid-feedback">Tanggal dan waktu mulai wajib diisi.</div>
             </div>
 
             <div class="col-md-6">
-                <label for="eventEnd" class="form-label fw-semibold">
-                    Tanggal &amp; Waktu Selesai <span class="text-danger">*</span>
-                </label>
-                <input
-                    type="datetime-local"
-                    class="form-control"
-                    id="eventEnd"
-                    name="end_date"
-                    required
-                >
+                <label for="eventEnd" class="form-label fw-semibold">Tanggal &amp; Waktu Selesai <span class="text-danger">*</span></label>
+                <input type="datetime-local" class="form-control" id="eventEnd" name="end_date" value="<?= $escape($toDateTimeLocal($event['end_date'] ?? null)) ?>" required>
                 <div class="invalid-feedback">Tanggal selesai wajib diisi dan harus setelah tanggal mulai.</div>
             </div>
 
             <div class="col-md-6">
-                <label for="eventStatus" class="form-label fw-semibold">
-                    Status Publikasi <span class="text-danger">*</span>
-                </label>
+                <label for="eventStatus" class="form-label fw-semibold">Status Publikasi <span class="text-danger">*</span></label>
                 <select class="form-select" id="eventStatus" name="status" required>
-                    <option value="published" selected>Dipublikasikan</option>
-                    <option value="draft">Draft</option>
-                    <option value="cancelled">Dibatalkan</option>
+                    <option value="published" <?= ($event['status'] ?? 'published') === 'published' ? 'selected' : '' ?>>Dipublikasikan</option>
+                    <option value="draft" <?= ($event['status'] ?? '') === 'draft' ? 'selected' : '' ?>>Draft</option>
+                    <option value="cancelled" <?= ($event['status'] ?? '') === 'cancelled' ? 'selected' : '' ?>>Dibatalkan</option>
                 </select>
                 <div class="invalid-feedback">Status event wajib dipilih.</div>
             </div>
 
             <div class="col-12">
-                <label for="eventDescription" class="form-label fw-semibold">
-                    Deskripsi Event
-                </label>
-                <textarea
-                    class="form-control"
-                    id="eventDescription"
-                    name="description"
-                    rows="4"
-                    placeholder="Tuliskan informasi lengkap mengenai acara..."
-                ></textarea>
+                <label for="eventDescription" class="form-label fw-semibold">Deskripsi Event</label>
+                <textarea class="form-control" id="eventDescription" name="description" rows="4" placeholder="Tuliskan informasi lengkap mengenai acara..." maxlength="65535"><?= $escape($event['description'] ?? '') ?></textarea>
             </div>
         </div>
 
         <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
             <a href="<?= $baseUrl ?>/admin/events/index.php" class="btn btn-outline-secondary px-4">Batal</a>
             <button type="submit" class="btn btn-locket px-4">
-                <i class="bi bi-check2-circle me-1"></i>Simpan Event
+                <i class="bi bi-check2-circle me-1"></i><?= $isEditing ? 'Simpan Perubahan' : 'Simpan Event' ?>
             </button>
         </div>
     </form>
 </div>
-
-$extraScripts = is_array($extraScripts ?? null)
-    ? $extraScripts
-    : [];
-
-$extraScripts[] = 'assets/js/event-form-validation.js';
 
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>

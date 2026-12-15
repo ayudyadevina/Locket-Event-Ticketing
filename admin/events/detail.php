@@ -1,14 +1,11 @@
-
 <?php
 
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/event_functions.php';
 
-// Hanya admin yang boleh menjalankan proses ini
 requireAdmin();
 
-// Validasi ID
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
 if (!$id || $id < 1) {
@@ -16,63 +13,77 @@ if (!$id || $id < 1) {
     exit('ID event tidak valid.');
 }
 
-// Ambil data event
 $event = getEventById($pdo, $id);
 
-// Jika event tidak ditemukan
 if (!$event) {
     http_response_code(404);
     exit('Event tidak ditemukan.');
 }
 
+$layout = 'admin';
+$activePage = 'events';
+$pageTitle = 'Detail Event | LOCKET';
+$extraStyles = ['assets/css/admin-event.css'];
+$escape = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+
+try {
+    $start = new DateTimeImmutable($event['start_date']);
+    $end = new DateTimeImmutable($event['end_date']);
+    $dateRange = $start->format('d M Y H:i') . ' – ' . $end->format('d M Y H:i') . ' WIB';
+} catch (Throwable $e) {
+    $dateRange = 'Jadwal tidak tersedia';
+}
+
+require_once __DIR__ . '/../../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Detail Event</title>
-</head>
-<body>
+<div class="event-page">
+    <div class="event-page-heading">
+        <div>
+            <span class="event-eyebrow">MANAJEMEN KONTEN</span>
+            <h1>Detail Event</h1>
+            <p>Informasi lengkap event yang tersimpan di database.</p>
+        </div>
+        <a href="<?= $escape(rtrim(BASE_URL, '/') . '/admin/events/index.php') ?>" class="btn btn-outline-dark">
+            <i class="bi bi-arrow-left me-1"></i>Kembali
+        </a>
+    </div>
 
-    <h1>Detail Event</h1>
+    <section class="event-list-section">
+        <div class="event-modal-content bg-white p-4 p-md-5">
+            <div class="mb-4">
+                <span class="event-modal-eyebrow">INFORMASI EVENT</span>
+                <h2 class="h3 fw-bold mb-2"><?= $escape($event['name']) ?></h2>
+                <span class="event-category"><?= $escape($event['category_name']) ?></span>
+            </div>
 
-    <p>
-        <strong>Nama Event:</strong>
-        <?= htmlspecialchars($event['name']) ?>
-    </p>
+            <div class="event-detail-list">
+                <div class="event-detail-item">
+                    <span class="event-detail-label">Status publikasi</span>
+                    <div class="event-detail-value"><?= $escape(ucfirst($event['status'])) ?></div>
+                </div>
+                <div class="event-detail-item">
+                    <span class="event-detail-label">Lokasi</span>
+                    <div class="event-detail-value"><?= $escape($event['location']) ?></div>
+                </div>
+                <div class="event-detail-item full">
+                    <span class="event-detail-label">Tanggal &amp; waktu</span>
+                    <div class="event-detail-value"><?= $escape($dateRange) ?></div>
+                </div>
+                <div class="event-detail-item full">
+                    <span class="event-detail-label">Deskripsi</span>
+                    <div class="event-detail-value"><?= nl2br($escape($event['description'] ?? 'Belum ada deskripsi.')) ?></div>
+                </div>
+            </div>
 
-    <p>
-        <strong>Kategori:</strong>
-        <?= htmlspecialchars($event['category_name']) ?>
-    </p>
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a href="<?= $escape(rtrim(BASE_URL, '/') . '/admin/events/index.php') ?>" class="btn btn-outline-secondary">Kembali ke daftar</a>
+                <a href="<?= $escape(rtrim(BASE_URL, '/') . '/admin/events/create.php?id=' . (int) $event['id']) ?>" class="btn btn-locket">
+                    <i class="bi bi-pencil-square me-1"></i>Edit Event
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
 
-    <p>
-        <strong>Deskripsi:</strong>
-        <?= nl2br(htmlspecialchars($event['description'] ?? '')) ?>
-    </p>
-
-    <p>
-        <strong>Lokasi:</strong>
-        <?= htmlspecialchars($event['location']) ?>
-    </p>
-
-    <p>
-        <strong>Tanggal Mulai:</strong>
-        <?= htmlspecialchars($event['start_date']) ?>
-    </p>
-
-    <p>
-        <strong>Tanggal Selesai:</strong>
-        <?= htmlspecialchars($event['end_date']) ?>
-    </p>
-
-    <p>
-        <strong>Status:</strong>
-        <?= htmlspecialchars($event['status']) ?>
-    </p>
-
-    <a href="index.php">Kembali ke daftar event</a>
-
-</body>
-</html>
+<?php require_once __DIR__ . '/../../includes/footer.php'; ?>
