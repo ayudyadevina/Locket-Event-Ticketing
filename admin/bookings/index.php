@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/../../includes/auth.php';
@@ -9,7 +10,7 @@ requireAdmin();
 $layout = 'admin';
 $activePage = 'bookings';
 $pageTitle = 'Kelola Pemesanan | LOCKET';
-$adminSearchPlaceholder = 'Cari kode, nama, atau event...';
+$extraStyles = ['assets/css/admin-bookings.css'];
 
 $keyword = isset($_GET['q']) && is_string($_GET['q'])
     ? trim($_GET['q'])
@@ -27,24 +28,74 @@ if (!in_array($statusFilter, ['', 'Pending', 'Paid', 'Cancelled'], true)) {
     $statusFilter = '';
 }
 
+$eventFilter = validateTicketId($_GET['event_id'] ?? null);
 $detailId = validateTicketId($_GET['detail_id'] ?? null);
 
 $bookings = [];
+$events = [];
 $selectedBooking = null;
 $selectedDetails = [];
+
+$stats = [
+    'total' => 0,
+    'paid' => 0,
+    'pending' => 0,
+    'cancelled' => 0
+];
+
 $dbError = null;
 
 try {
-    $bookings = getAdminBookings($pdo, $keyword, $statusFilter);
 
+    // Ambil daftar event untuk filter
+    $eventStmt = $pdo->query(
+        "SELECT id, name
+         FROM events
+         ORDER BY start_date DESC"
+    );
+
+    $events = $eventStmt->fetchAll();
+
+    // Statistik semua pemesanan
+    $statsStmt = $pdo->query(
+        "SELECT
+            COUNT(*) AS total,
+            COALESCE(SUM(status = 'Paid'), 0) AS paid,
+            COALESCE(SUM(status = 'Pending'), 0) AS pending,
+            COALESCE(SUM(status = 'Cancelled'), 0) AS cancelled
+         FROM bookings"
+    );
+
+    $stats = $statsStmt->fetch(PDO::FETCH_ASSOC);
+
+    // Daftar booking dengan filter
+    $bookings = getAdminBookings(
+        $pdo,
+        $keyword,
+        $statusFilter,
+        $eventFilter
+    );
+
+    // Detail booking
     if ($detailId > 0) {
-        $selectedBooking = getAdminBookingById($pdo, $detailId);
+
+        $selectedBooking = getAdminBookingById(
+            $pdo,
+            $detailId
+        );
+
         if ($selectedBooking) {
-            $selectedDetails = getBookingDetails($pdo, $detailId);
+            $selectedDetails = getBookingDetails(
+                $pdo,
+                $detailId
+            );
         }
     }
+
 } catch (PDOException $e) {
+
     error_log($e->getMessage());
+
     $dbError = 'Gagal mengambil data pemesanan.';
 }
 
@@ -54,213 +105,704 @@ $error = getFlash('error');
 function bookingStatusBadge(string $status): array
 {
     return match ($status) {
-        'Paid' => ['Terkonfirmasi', 'text-bg-success'],
-        'Cancelled' => ['Dibatalkan', 'text-bg-danger'],
-        default => ['Menunggu', 'text-bg-warning'],
+        'Paid' => ['Terkonfirmasi', 'booking-status-paid'],
+        'Cancelled' => ['Dibatalkan', 'booking-status-cancelled'],
+        default => ['Menunggu', 'booking-status-pending']
     };
 }
 
+function bookingRupiah($amount): string
+{
+    return 'Rp ' . number_format(
+        (float) $amount,
+        0,
+        ',',
+        '.'
+    );
+}
+
 require_once __DIR__ . '/../../includes/header.php';
+
 ?>
 
-<div class="container-fluid px-0">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<div class="booking-management-page" id="booking-management-page">
+
+    <!-- PAGE HEADER -->
+    <div class="booking-page-header">
+
         <div>
-            <h1 class="h3 fw-bold mb-1">Kelola Pemesanan</h1>
-            <p class="text-muted mb-0">Verifikasi pembayaran dan pantau seluruh pemesanan tiket.</p>
+            <h1>Kelola Pemesanan</h1>
+
+            <p>
+                Pantau, verifikasi, dan kelola seluruh
+                pemesanan tiket LOCKET.
+            </p>
         </div>
+
+        <div class="booking-header-icon">
+            <i class="bi bi-receipt-cutoff"></i>
+        </div>
+
     </div>
 
+
+    <!-- ALERT -->
     <?php if ($success): ?>
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i><?= h($success) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <?= h($success) ?>
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+            ></button>
         </div>
+
     <?php endif; ?>
+
 
     <?php if ($error || $dbError): ?>
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-circle-fill me-2"></i><?= h($error ?: $dbError) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            <?= h($error ?: $dbError) ?>
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+            ></button>
         </div>
+
     <?php endif; ?>
 
+
+    <!-- STATISTICS -->
+    <div class="booking-stats-grid">
+
+        <div class="booking-stat-card">
+
+            <div class="booking-stat-icon icon-total">
+                <i class="bi bi-receipt"></i>
+            </div>
+
+            <div>
+                <p>Total Pemesanan</p>
+                <h3><?= number_format((int) $stats['total']) ?></h3>
+            </div>
+
+        </div>
+
+
+        <div class="booking-stat-card">
+
+            <div class="booking-stat-icon icon-paid">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div>
+                <p>Terkonfirmasi</p>
+                <h3><?= number_format((int) $stats['paid']) ?></h3>
+            </div>
+
+        </div>
+
+
+        <div class="booking-stat-card">
+
+            <div class="booking-stat-icon icon-pending">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <div>
+                <p>Menunggu</p>
+                <h3><?= number_format((int) $stats['pending']) ?></h3>
+            </div>
+
+        </div>
+
+
+        <div class="booking-stat-card">
+
+            <div class="booking-stat-icon icon-cancelled">
+                <i class="bi bi-x-circle"></i>
+            </div>
+
+            <div>
+                <p>Dibatalkan</p>
+                <h3><?= number_format((int) $stats['cancelled']) ?></h3>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DETAIL BOOKING -->
     <?php if ($selectedBooking): ?>
-        <?php [$detailLabel, $detailBadge] = bookingStatusBadge($selectedBooking['status']); ?>
-        <div class="card border-dark mb-4">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+        <?php
+        [$detailLabel, $detailBadge] =
+            bookingStatusBadge($selectedBooking['status']);
+        ?>
+
+        <div class="booking-detail-card">
+
+            <div class="booking-detail-header">
+
                 <div>
-                    <strong>Detail Pemesanan: <?= h($selectedBooking['booking_code']) ?></strong>
-                    <span class="badge <?= h($detailBadge) ?> ms-2"><?= h($detailLabel) ?></span>
-                </div>
-                <a href="<?= h(BASE_URL . '/admin/bookings/index.php') ?>" class="btn btn-sm btn-outline-secondary">
-                    Tutup Detail
-                </a>
-            </div>
-            <div class="card-body">
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <div class="small text-muted">Pelanggan</div>
-                        <div class="fw-semibold"><?= h($selectedBooking['customer_name']) ?></div>
-                        <div class="small"><?= h($selectedBooking['customer_email']) ?></div>
-                        <div class="small">WhatsApp: <?= h($selectedBooking['customer_whatsapp'] ?: '-') ?></div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="small text-muted">Event</div>
-                        <div class="fw-semibold"><?= h($selectedBooking['event_name']) ?></div>
-                        <div class="small"><?= h($selectedBooking['location']) ?></div>
-                        <div class="small">Tanggal pesan: <?= h($selectedBooking['booking_date']) ?></div>
-                    </div>
+                    <span class="booking-section-label">
+                        DETAIL PEMESANAN
+                    </span>
+
+                    <h4>
+                        <?= h($selectedBooking['booking_code']) ?>
+                    </h4>
+
+                    <span class="booking-status <?= h($detailBadge) ?>">
+                        <?= h($detailLabel) ?>
+                    </span>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="table table-sm table-bordered align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Jenis Tiket</th>
-                                <th class="text-center">Jumlah</th>
-                                <th class="text-end">Harga</th>
-                                <th class="text-end">Subtotal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($selectedDetails as $detail): ?>
-                                <tr>
-                                    <td><?= h($detail['ticket_name']) ?></td>
-                                    <td class="text-center"><?= (int) $detail['quantity'] ?></td>
-                                    <td class="text-end">Rp<?= number_format((float) $detail['price'], 2, ',', '.') ?></td>
-                                    <td class="text-end">Rp<?= number_format((float) $detail['subtotal'], 2, ',', '.') ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <th colspan="3" class="text-end">Total Bayar</th>
-                                <th class="text-end">Rp<?= number_format((float) $selectedBooking['total_amount'], 2, ',', '.') ?></th>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
+                <a
+                    href="<?= h(BASE_URL . '/admin/bookings/index.php') ?>"
+                    class="btn btn-outline-secondary btn-sm"
+                >
+                    <i class="bi bi-x-lg me-1"></i>
+                    Tutup
+                </a>
+
             </div>
+
+
+            <div class="booking-detail-info">
+
+                <div>
+                    <span>Pelanggan</span>
+
+                    <strong>
+                        <?= h($selectedBooking['customer_name']) ?>
+                    </strong>
+
+                    <small>
+                        <?= h($selectedBooking['customer_email']) ?>
+                    </small>
+
+                    <small>
+                        WhatsApp:
+                        <?= h($selectedBooking['customer_whatsapp'] ?: '-') ?>
+                    </small>
+                </div>
+
+
+                <div>
+                    <span>Event</span>
+
+                    <strong>
+                        <?= h($selectedBooking['event_name']) ?>
+                    </strong>
+
+                    <small>
+                        <?= h($selectedBooking['location']) ?>
+                    </small>
+
+                    <small>
+                        <?= h($selectedBooking['start_date']) ?>
+                    </small>
+                </div>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Jenis Tiket</th>
+                            <th class="text-center">Jumlah</th>
+                            <th class="text-end">Harga</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($selectedDetails as $detail): ?>
+
+                            <tr>
+
+                                <td>
+                                    <?= h($detail['ticket_name']) ?>
+                                </td>
+
+                                <td class="text-center">
+                                    <?= (int) $detail['quantity'] ?>
+                                </td>
+
+                                <td class="text-end">
+                                    <?= bookingRupiah($detail['price']) ?>
+                                </td>
+
+                                <td class="text-end">
+                                    <?= bookingRupiah($detail['subtotal']) ?>
+                                </td>
+
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">
+                                Total Pembayaran
+                            </th>
+
+                            <th class="text-end">
+                                <?= bookingRupiah($selectedBooking['total_amount']) ?>
+                            </th>
+                        </tr>
+                    </tfoot>
+
+                </table>
+
+            </div>
+
         </div>
+
     <?php endif; ?>
 
-    <!-- Filter & Search -->
-    <form method="GET" action="<?= h(BASE_URL . '/admin/bookings/index.php') ?>" class="row g-2 align-items-center mb-3">
-        <div class="col-md-5">
+
+    <!-- FILTER -->
+    <div class="booking-list-header">
+
+        <div>
+            <h3>Daftar Pemesanan</h3>
+
+            <p>
+                Kelola seluruh transaksi pemesanan tiket.
+            </p>
+        </div>
+
+    </div>
+
+
+    <form
+        method="GET"
+        action="<?= h(BASE_URL . '/admin/bookings/index.php') ?>"
+        class="booking-filter-form"
+    >
+
+        <div class="booking-search-box">
+
+            <i class="bi bi-search"></i>
+
             <input
                 type="search"
                 name="q"
-                class="form-control"
-                placeholder="Cari kode booking, nama, email, atau event..."
+                placeholder="Cari kode booking, pelanggan, atau event..."
                 value="<?= h($keyword) ?>"
                 maxlength="150"
             >
+
         </div>
-        <div class="col-md-3">
-            <select name="status" class="form-select">
-                <option value="">Semua Status</option>
-                <option value="Pending" <?= $statusFilter === 'Pending' ? 'selected' : '' ?>>Menunggu (Pending)</option>
-                <option value="Paid" <?= $statusFilter === 'Paid' ? 'selected' : '' ?>>Terkonfirmasi (Paid)</option>
-                <option value="Cancelled" <?= $statusFilter === 'Cancelled' ? 'selected' : '' ?>>Dibatalkan (Cancelled)</option>
-            </select>
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-locket">Filter</button>
-            <?php if ($keyword !== '' || $statusFilter !== ''): ?>
-                <a href="<?= h(BASE_URL . '/admin/bookings/index.php') ?>" class="btn btn-outline-secondary">Reset</a>
-            <?php endif; ?>
-        </div>
+
+
+        <select name="event_id" class="form-select">
+
+            <option value="0">Semua Event</option>
+
+            <?php foreach ($events as $event): ?>
+
+                <option
+                    value="<?= (int) $event['id'] ?>"
+                    <?= $eventFilter === (int) $event['id'] ? 'selected' : '' ?>
+                >
+                    <?= h($event['name']) ?>
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
+
+        <select name="status" class="form-select">
+
+            <option value="">Semua Status</option>
+
+            <option
+                value="Pending"
+                <?= $statusFilter === 'Pending' ? 'selected' : '' ?>
+            >
+                Menunggu
+            </option>
+
+            <option
+                value="Paid"
+                <?= $statusFilter === 'Paid' ? 'selected' : '' ?>
+            >
+                Terkonfirmasi
+            </option>
+
+            <option
+                value="Cancelled"
+                <?= $statusFilter === 'Cancelled' ? 'selected' : '' ?>
+            >
+                Dibatalkan
+            </option>
+
+        </select>
+
+
+        <button type="submit" class="btn btn-locket">
+            <i class="bi bi-funnel me-1"></i>
+            Filter
+        </button>
+
+
+        <?php if ($keyword !== '' || $statusFilter !== '' || $eventFilter > 0): ?>
+
+            <a
+                href="<?= h(BASE_URL . '/admin/bookings/index.php') ?>"
+                class="btn btn-outline-secondary"
+            >
+                Reset
+            </a>
+
+        <?php endif; ?>
+
     </form>
 
-    <!-- Tabel Pemesanan -->
-    <div class="card border-dark">
+
+    <!-- TABLE -->
+    <div class="booking-table-card">
+
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+
+            <table class="table booking-table align-middle">
+
+                <thead>
+
                     <tr>
                         <th>Kode Booking</th>
                         <th>Pelanggan</th>
                         <th>Event</th>
                         <th class="text-center">Tiket</th>
-                        <th class="text-end">Total</th>
+                        <th>Total</th>
                         <th>Status</th>
-                        <th class="text-end">Aksi</th>
+                        <th class="text-center">Aksi</th>
                     </tr>
+
                 </thead>
+
+
                 <tbody>
+
                     <?php if (empty($bookings)): ?>
+
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">
-                                Tidak ada data pemesanan yang sesuai.
+                            <td colspan="7">
+
+                                <div class="booking-empty-state">
+
+                                    <i class="bi bi-inbox"></i>
+
+                                    <h5>Belum Ada Pemesanan</h5>
+
+                                    <p>
+                                        Tidak ada data pemesanan
+                                        yang sesuai dengan pencarian.
+                                    </p>
+
+                                </div>
+
                             </td>
                         </tr>
+
                     <?php else: ?>
+
                         <?php foreach ($bookings as $booking): ?>
-                            <?php [$statusLabel, $badgeClass] = bookingStatusBadge($booking['status']); ?>
+
+                            <?php
+                            [$statusLabel, $badgeClass] =
+                                bookingStatusBadge($booking['status']);
+                            ?>
+
                             <tr>
+
+                                <!-- BOOKING CODE -->
                                 <td>
-                                    <span class="fw-semibold"><?= h($booking['booking_code']) ?></span>
-                                    <div class="small text-muted"><?= h($booking['booking_date']) ?></div>
+
+                                    <strong class="booking-code">
+                                        <?= h($booking['booking_code']) ?>
+                                    </strong>
+
+                                    <small class="booking-date">
+                                        <?= h($booking['booking_date']) ?>
+                                    </small>
+
                                 </td>
+
+
+                                <!-- CUSTOMER -->
                                 <td>
-                                    <div><?= h($booking['customer_name']) ?></div>
-                                    <div class="small text-muted"><?= h($booking['customer_email']) ?></div>
+
+                                    <strong>
+                                        <?= h($booking['customer_name']) ?>
+                                    </strong>
+
+                                    <small class="booking-date">
+                                        <?= h($booking['customer_email']) ?>
+                                    </small>
+
                                 </td>
-                                <td><?= h($booking['event_name']) ?></td>
-                                <td class="text-center"><?= (int) $booking['total_tickets'] ?></td>
-                                <td class="text-end">Rp<?= number_format((float) $booking['total_amount'], 2, ',', '.') ?></td>
+
+
+                                <!-- EVENT -->
                                 <td>
-                                    <span class="badge <?= h($badgeClass) ?>"><?= h($statusLabel) ?></span>
+                                    <?= h($booking['event_name']) ?>
                                 </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex gap-1">
+
+
+                                <!-- QUANTITY -->
+                                <td class="text-center">
+                                    <?= (int) $booking['total_tickets'] ?>
+                                </td>
+
+
+                                <!-- TOTAL -->
+                                <td>
+                                    <strong>
+                                        <?= bookingRupiah($booking['total_amount']) ?>
+                                    </strong>
+                                </td>
+
+
+                                <!-- STATUS -->
+                                <td>
+
+                                    <span class="booking-status <?= h($badgeClass) ?>">
+                                        <?= h($statusLabel) ?>
+                                    </span>
+
+                                </td>
+
+
+                                <!-- ACTIONS -->
+                                <td>
+
+                                    <div class="booking-actions">
+
+                                        <!-- VIEW -->
                                         <a
-                                            href="<?= h(BASE_URL . '/admin/bookings/index.php?detail_id=' . (int) $booking['id']) ?>"
-                                            class="btn btn-sm btn-outline-primary"
+                                            href="<?= h(
+                                                BASE_URL
+                                                . '/admin/bookings/index.php?detail_id='
+                                                . (int) $booking['id']
+                                            ) ?>"
+                                            class="booking-action-btn action-view"
                                             title="Lihat detail"
                                         >
                                             <i class="bi bi-eye"></i>
                                         </a>
 
+
+                                        <!-- CONFIRM PAYMENT -->
                                         <?php if ($booking['status'] === 'Pending'): ?>
+
                                             <form
                                                 method="POST"
                                                 action="<?= h(BASE_URL . '/admin/bookings/update-status.php') ?>"
-                                                onsubmit="return confirm('Konfirmasi pembayaran untuk <?= h($booking['booking_code']) ?>?');"
+                                                onsubmit="return confirm('Konfirmasi pembayaran pemesanan ini?')"
                                             >
-                                                <input type="hidden" name="csrf_token" value="<?= h(csrfToken()) ?>">
-                                                <input type="hidden" name="id" value="<?= (int) $booking['id'] ?>">
-                                                <input type="hidden" name="status" value="Paid">
-                                                <button type="submit" class="btn btn-sm btn-success" title="Konfirmasi bayar">
-                                                    <i class="bi bi-check2"></i> Konfirmasi
+
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="<?= h(csrfToken()) ?>"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="id"
+                                                    value="<?= (int) $booking['id'] ?>"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="status"
+                                                    value="Paid"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="return_q"
+                                                    value="<?= h($keyword) ?>"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="return_status"
+                                                    value="<?= h($statusFilter) ?>"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="return_event_id"
+                                                    value="<?= (int) $eventFilter ?>"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="booking-action-btn action-confirm"
+                                                    title="Konfirmasi pembayaran"
+                                                >
+                                                    <i class="bi bi-check-lg"></i>
                                                 </button>
+
                                             </form>
+
                                         <?php endif; ?>
 
+
+                                        <!-- CANCEL -->
                                         <?php if ($booking['status'] !== 'Cancelled'): ?>
+
                                             <form
                                                 method="POST"
                                                 action="<?= h(BASE_URL . '/admin/bookings/update-status.php') ?>"
-                                                onsubmit="return confirm('Batalkan pemesanan <?= h($booking['booking_code']) ?>? Kuota tiket akan dikembalikan.');"
+                                                onsubmit="return confirm('Batalkan pemesanan ini? Kuota tiket akan dikembalikan.')"
                                             >
-                                                <input type="hidden" name="csrf_token" value="<?= h(csrfToken()) ?>">
-                                                <input type="hidden" name="id" value="<?= (int) $booking['id'] ?>">
-                                                <input type="hidden" name="status" value="Cancelled">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Batalkan pemesanan">
-                                                    <i class="bi bi-x-lg"></i> Batalkan
+
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="<?= h(csrfToken()) ?>"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="id"
+                                                    value="<?= (int) $booking['id'] ?>"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="status"
+                                                    value="Cancelled"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="return_q"
+                                                    value="<?= h($keyword) ?>"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="return_status"
+                                                    value="<?= h($statusFilter) ?>"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="return_event_id"
+                                                    value="<?= (int) $eventFilter ?>"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="booking-action-btn action-cancel"
+                                                    title="Batalkan pemesanan"
+                                                >
+                                                    <i class="bi bi-x-lg"></i>
                                                 </button>
+
                                             </form>
+
                                         <?php endif; ?>
+
+
+                                        <!-- DELETE -->
+                                        <form
+                                            method="POST"
+                                            action="<?= h(BASE_URL . '/admin/bookings/delete.php') ?>"
+                                            onsubmit="return confirm('Hapus pemesanan <?= h($booking['booking_code']) ?> secara permanen? Data transaksi ini tidak dapat dikembalikan.')"
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="<?= h(csrfToken()) ?>"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="id"
+                                                value="<?= (int) $booking['id'] ?>"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="return_q"
+                                                value="<?= h($keyword) ?>"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="return_status"
+                                                value="<?= h($statusFilter) ?>"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="return_event_id"
+                                                value="<?= (int) $eventFilter ?>"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="booking-action-btn action-delete"
+                                                title="Hapus pemesanan"
+                                            >
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+
+                                        </form>
+
                                     </div>
+
                                 </td>
+
                             </tr>
+
                         <?php endforeach; ?>
+
                     <?php endif; ?>
+
                 </tbody>
+
             </table>
+
         </div>
+
+
+        <div class="booking-table-footer">
+
+            Menampilkan
+            <strong><?= count($bookings) ?></strong>
+            pemesanan.
+
+        </div>
+
     </div>
+
 </div>
+
 
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>
