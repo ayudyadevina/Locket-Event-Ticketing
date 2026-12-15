@@ -25,7 +25,7 @@ $pageTitle = $pageTitle ?? 'LOCKET | Your Ticket to Every Moment';
 $activePage = $activePage ?? '';
 $baseUrl = rtrim(BASE_URL, '/');
 
-$adminSearchPlaceholder = $adminSearchPlaceholder ?? 'Cari data...';
+$adminSearchPlaceholder = $adminSearchPlaceholder ?? 'Cari Event';
 $adminSearchAction = $adminSearchAction ?? ($_SERVER['PHP_SELF'] ?? '');
 
 $extraStyles = is_array($extraStyles ?? null) ? $extraStyles : [];
@@ -35,7 +35,7 @@ $headerUser = currentUser();
 $adminNavigation = [
     'dashboard' => [
         'label' => 'Dashboard',
-        'icon' => 'bi-grid-1x2',
+        'icon' => 'bi-inboxes',
         'url' => $baseUrl . '/admin/dashboard.php',
     ],
     'events' => [
@@ -45,17 +45,17 @@ $adminNavigation = [
     ],
     'tickets' => [
         'label' => 'Tiket',
-        'icon' => 'bi-ticket-perforated',
+        'icon' => 'bi-file-earmark-text',
         'url' => $baseUrl . '/admin/tickets/index.php',
     ],
     'bookings' => [
         'label' => 'Pemesanan',
-        'icon' => 'bi-receipt',
+        'icon' => 'bi-receipt-cutoff',
         'url' => $baseUrl . '/admin/bookings/index.php',
     ],
     'reports' => [
         'label' => 'Laporan Penjualan',
-        'icon' => 'bi-graph-up',
+        'icon' => 'bi-graph-up-arrow',
         'url' => $baseUrl . '/admin/reports.php',
     ],
 ];
@@ -87,6 +87,7 @@ $adminNavigation = [
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
+
     <?php if ($layout === 'admin' && $activePage === 'dashboard'): ?>
         <link
             rel="stylesheet"
@@ -598,14 +599,21 @@ $adminNavigation = [
         }
     </style>
 
-<?php if (!empty($extraStyles) && is_array($extraStyles)): ?>
-    <?php foreach ($extraStyles as $stylesheet): ?>
+    <?php if ($layout === 'admin'): ?>
         <link
             rel="stylesheet"
-            href="<?= locketEscape($baseUrl . '/' . ltrim($stylesheet, '/')) ?>"
+            href="<?= locketEscape($baseUrl . '/assets/css/admin-layout.css') ?>"
         >
-    <?php endforeach; ?>
-<?php endif; ?>
+    <?php endif; ?>
+
+    <?php if (!empty($extraStyles) && is_array($extraStyles)): ?>
+        <?php foreach ($extraStyles as $stylesheet): ?>
+            <link
+                rel="stylesheet"
+                href="<?= locketEscape($baseUrl . '/' . ltrim($stylesheet, '/')) ?>"
+            >
+        <?php endforeach; ?>
+    <?php endif; ?>
 
 </head>
 
@@ -665,6 +673,17 @@ $adminNavigation = [
 
             <!-- Top navbar admin -->
             <header class="admin-topbar">
+                <a
+                    class="admin-topbar-brand"
+                    href="<?= locketEscape($baseUrl . '/admin/dashboard.php') ?>"
+                    aria-label="LOCKET Admin Dashboard"
+                >
+                    <img
+                        src="<?= locketEscape($baseUrl . '/assets/images/logo-locket.png') ?>"
+                        alt="LOCKET"
+                    >
+                </a>
+
                 <button
                     class="admin-menu-button"
                     type="button"
