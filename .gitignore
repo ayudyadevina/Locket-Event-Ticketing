@@ -1,9 +1,9 @@
-# Local database credentials
-/config/database.local.php
+# Local database configuration
+config/database.php
 
-.env
+# Local uploads
+uploads/
 
-# test
-database/seed.php
-admin/events/*-test.php
-*-test.php
+# Temporary files
+0
+locket-poster-review.txt
