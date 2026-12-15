@@ -456,3 +456,170 @@ function getBookingDetails(PDO $pdo, int $bookingId): array
 
     return $stmt->fetchAll();
 }
+
+
+// ========================================
+// 10. ADMIN: DAFTAR SEMUA BOOKING
+// ========================================
+
+function getAdminBookings(
+    PDO $pdo,
+    string $keyword = '',
+    string $status = ''
+): array {
+    $sql = "SELECT
+                b.id,
+                b.booking_code,
+                b.booking_date,
+                b.total_amount,
+                b.status,
+                u.name AS customer_name,
+                u.email AS customer_email,
+                u.whatsapp AS customer_whatsapp,
+                e.name AS event_name,
+                e.start_date AS event_start_date,
+                COALESCE(SUM(bd.quantity), 0) AS total_tickets
+            FROM bookings b
+            INNER JOIN users u ON u.id = b.user_id
+            INNER JOIN events e ON e.id = b.event_id
+            LEFT JOIN booking_details bd ON bd.booking_id = b.id";
+
+    $conditions = [];
+    $params = [];
+
+    if ($keyword !== '') {
+        $conditions[] = "(
+            b.booking_code LIKE :kw_code
+            OR u.name LIKE :kw_name
+            OR u.email LIKE :kw_email
+            OR e.name LIKE :kw_event
+        )";
+        $search = '%' . $keyword . '%';
+        $params['kw_code'] = $search;
+        $params['kw_name'] = $search;
+        $params['kw_email'] = $search;
+        $params['kw_event'] = $search;
+    }
+
+    $allowedStatuses = ['Pending', 'Paid', 'Cancelled'];
+    if ($status !== '' && in_array($status, $allowedStatuses, true)) {
+        $conditions[] = "b.status = :status";
+        $params['status'] = $status;
+    }
+
+    if (!empty($conditions)) {
+        $sql .= ' WHERE ' . implode(' AND ', $conditions);
+    }
+
+    $sql .= " GROUP BY
+                  b.id, b.booking_code, b.booking_date, b.total_amount, b.status,
+                  u.name, u.email, u.whatsapp, e.name, e.start_date
+              ORDER BY b.booking_date DESC, b.id DESC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll();
+}
+
+
+// ========================================
+// 11. ADMIN: DETAIL SATU BOOKING
+// ========================================
+
+function getAdminBookingById(PDO $pdo, int $bookingId): ?array
+{
+    $stmt = $pdo->prepare(
+        "SELECT
+             b.id,
+             b.booking_code,
+             b.booking_date,
+             b.total_amount,
+             b.status,
+             u.name AS customer_name,
+             u.email AS customer_email,
+             u.whatsapp AS customer_whatsapp,
+             e.name AS event_name,
+             e.location,
+             e.start_date,
+             e.end_date
+         FROM bookings b
+         INNER JOIN users u ON u.id = b.user_id
+         INNER JOIN events e ON e.id = b.event_id
+         WHERE b.id = :id
+         LIMIT 1"
+    );
+
+    $stmt->execute(['id' => $bookingId]);
+    $booking = $stmt->fetch();
+
+    return $booking ?: null;
+}
+
+
+// ========================================
+// 12. ADMIN: UBAH STATUS BOOKING
+// ========================================
+
+function updateBookingStatus(
+    PDO $pdo,
+    int $bookingId,
+    string $newStatus
+): void {
+    $allowedTargets = ['Paid', 'Cancelled'];
+
+    if (!in_array($newStatus, $allowedTargets, true)) {
+        throw new InvalidArgumentException('Status pemesanan tidak valid.');
+    }
+
+    try {
+        $pdo->beginTransaction();
+
+        $stmt = $pdo->prepare(
+            "SELECT id, status
+             FROM bookings
+             WHERE id = :id
+             LIMIT 1
+             FOR UPDATE"
+        );
+        $stmt->execute(['id' => $bookingId]);
+        $booking = $stmt->fetch();
+
+        if (!$booking) {
+            throw new InvalidArgumentException('Pemesanan tidak ditemukan.');
+        }
+
+        $currentStatus = $booking['status'];
+
+        if ($currentStatus === $newStatus) {
+            throw new InvalidArgumentException(
+                'Status pemesanan sudah ' . $newStatus . '.'
+            );
+        }
+
+        // Booking yang sudah dibatalkan tidak boleh dibuka kembali
+        // karena kuotanya sudah dilepas ke publik.
+        if ($currentStatus === 'Cancelled') {
+            throw new InvalidArgumentException(
+                'Pemesanan yang sudah dibatalkan tidak dapat diubah lagi.'
+            );
+        }
+
+        $update = $pdo->prepare(
+            "UPDATE bookings
+             SET status = :status
+             WHERE id = :id"
+        );
+        $update->execute([
+            'status' => $newStatus,
+            'id' => $bookingId,
+        ]);
+
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+}
