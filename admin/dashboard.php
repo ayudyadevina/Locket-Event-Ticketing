@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/dashboard_functions.php';
 
 // Proteksi halaman dashboard admin.
 requireAdmin();
@@ -36,6 +38,22 @@ $adminSearchAction = $baseUrl . '/admin/events/index.php';
 | Tidak ada query database di file UI ini agar tidak menduplikasi pekerjaan BE.
 */
 
+$selectedRange = (string) ($_GET['range'] ?? '7');
+if (!in_array($selectedRange, ['7', '30'], true)) {
+    $selectedRange = '7';
+}
+
+try {
+    $dashboardData = getAdminDashboardData($pdo, (int) $selectedRange);
+    $dashboardStats = $dashboardData['stats'];
+    $featuredEvent = $dashboardData['featuredEvent'];
+    $recentEvents = $dashboardData['recentEvents'];
+    $weeklyChart = $dashboardData['weeklyChart'];
+    $recentBookings = $dashboardData['recentBookings'];
+} catch (PDOException $e) {
+    error_log($e->getMessage());
+}
+
 $defaultStats = [
     'total_events' => 0,
     'total_ticket_types' => 0,
@@ -65,11 +83,6 @@ $defaultWeeklyChart = [
 $weeklyChart = is_array($weeklyChart ?? null)
     ? array_merge($defaultWeeklyChart, $weeklyChart)
     : $defaultWeeklyChart;
-
-$selectedRange = (string) ($_GET['range'] ?? '7');
-if (!in_array($selectedRange, ['7', '30'], true)) {
-    $selectedRange = '7';
-}
 
 $chartMaxValue = max(1, max(array_map('intval', array_values($weeklyChart))));
 
