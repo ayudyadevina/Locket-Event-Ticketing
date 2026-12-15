@@ -1,4 +1,15 @@
 <?php
+/**
+ * LOCKET - Shared Header
+ *
+ * Cara pakai:
+ *   $pageTitle = 'Dashboard';
+ *   $layout = 'admin'; // 'public' atau 'admin'
+ *   $activePage = 'dashboard'; // dashboard, events, tickets, bookings, reports
+ *   require_once __DIR__ . '/../includes/header.php';
+ *
+ * Untuk halaman publik, $layout boleh dikosongkan karena default-nya 'public'.
+ */
 
 require_once __DIR__ . '/auth.php';
 
@@ -13,9 +24,12 @@ $layout = $layout ?? 'public';
 $pageTitle = $pageTitle ?? 'LOCKET | Your Ticket to Every Moment';
 $activePage = $activePage ?? '';
 $baseUrl = rtrim(BASE_URL, '/');
+
 $adminSearchPlaceholder = $adminSearchPlaceholder ?? 'Cari data...';
 $adminSearchAction = $adminSearchAction ?? ($_SERVER['PHP_SELF'] ?? '');
+
 $extraStyles = is_array($extraStyles ?? null) ? $extraStyles : [];
+
 $headerUser = currentUser();
 
 $adminNavigation = [
@@ -584,15 +598,14 @@ $adminNavigation = [
         }
     </style>
 
-    <?php if (!empty($extraStyles) && is_array($extraStyles)): ?>
-        <?php foreach ($extraStyles as $stylesheet): ?>
-            <link rel="stylesheet" href="<?= locketEscape($baseUrl . '/' . ltrim($stylesheet, '/')) ?>">
-        <?php endforeach; ?>
-    <?php endif; ?>
-
+<?php if (!empty($extraStyles) && is_array($extraStyles)): ?>
     <?php foreach ($extraStyles as $stylesheet): ?>
-    <link rel="stylesheet" href="<?= locketEscape($stylesheet) ?>">
-<?php endforeach; ?>
+        <link
+            rel="stylesheet"
+            href="<?= locketEscape($baseUrl . '/' . ltrim($stylesheet, '/')) ?>"
+        >
+    <?php endforeach; ?>
+<?php endif; ?>
 
 </head>
 
@@ -611,11 +624,8 @@ $adminNavigation = [
         >
             <div class="offcanvas-header">
                 <a class="locket-brand admin-sidebar-brand" href="<?= $baseUrl ?>/admin/dashboard.php">
-                    <img
-                        src="<?= $baseUrl ?>/assets/images/logo-locket.png"
-                        alt="LOCKET"
-                        class="locket-logo"
-                    >
+                    <span class="locket-brand-icon"><i class="bi bi-ticket-perforated-fill"></i></span>
+                    <span id="adminSidebarLabel">LOCKET</span>
                 </a>
                 <button
                     type="button"
@@ -682,7 +692,7 @@ $adminNavigation = [
                             name="q"
                             placeholder="<?= locketEscape($adminSearchPlaceholder) ?>"
                             value="<?= locketEscape($_GET['q'] ?? '') ?>"
-                            aria-label="Cari data"
+                            aria-label="<?= locketEscape($adminSearchPlaceholder) ?>"
                         >
                     </div>
                 </form>

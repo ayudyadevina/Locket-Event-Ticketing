@@ -1,5 +1,7 @@
 # config file
 config/database.php
+/config/database.local.php
+
 .env
 
 # test

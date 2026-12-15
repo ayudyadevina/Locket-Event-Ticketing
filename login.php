@@ -70,11 +70,11 @@ $error = getFlash('error');
             novalidate
         >
 
-            <!-- Email / Username -->
+            <!-- Email -->
             <div class="mb-3">
 
                 <label for="identity" class="form-label">
-                    Email atau Username
+                    Email
                 </label>
 
                 <div class="login-input-group">
@@ -82,19 +82,19 @@ $error = getFlash('error');
                     <i class="bi bi-envelope"></i>
 
                     <input
-                        type="text"
+                        type="email"
                         class="form-control"
                         id="identity"
-                        name="identity"
-                        placeholder="Masukkan email atau username"
-                        autocomplete="username"
+                        name="email"
+                        placeholder="Masukkan email"
+                        autocomplete="email"
                         required
                     >
 
                 </div>
 
                 <div class="invalid-feedback">
-                    Email atau username wajib diisi.
+                    Email wajib diisi.
                 </div>
 
             </div>
