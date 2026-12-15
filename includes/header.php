@@ -1,6 +1,5 @@
 <?php
 
-require_once __DIR__ . '/alert.php';
 require_once __DIR__ . '/auth.php';
 
 if (!function_exists('locketEscape')) {
@@ -575,6 +574,12 @@ $adminNavigation = [
             }
         }
     </style>
+
+    <?php if (!empty($extraStyles) && is_array($extraStyles)): ?>
+        <?php foreach ($extraStyles as $stylesheet): ?>
+            <link rel="stylesheet" href="<?= locketEscape($baseUrl . '/' . ltrim($stylesheet, '/')) ?>">
+        <?php endforeach; ?>
+    <?php endif; ?>
 </head>
 
 <body class="<?= $layout === 'admin' ? 'admin-page' : 'public-page' ?>">
@@ -694,14 +699,7 @@ $adminNavigation = [
                 </div>
             </header>
 
-        <main class="admin-content">
-
-            <div
-                id="locketAlertContainer"
-                class="lk-alert-container"
-                aria-live="polite"
-                aria-atomic="true"
-            ></div>
+            <main class="admin-content">
 
 <?php else: ?>
 
@@ -792,12 +790,5 @@ $adminNavigation = [
     </nav>
 
     <main class="public-main">
-
-        <div
-            id="locketAlertContainer"
-            class="lk-alert-container"
-            aria-live="polite"
-            aria-atomic="true"
-        ></div>
 
 <?php endif; ?>
