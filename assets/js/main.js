@@ -86,6 +86,7 @@
     /**
      * Validasi umum untuk form dengan atribut data-lk-validate
      */
+    
     // Validasi form umum dan form event
     document.querySelectorAll(
         'form[data-lk-validate], form[data-event-form]'
