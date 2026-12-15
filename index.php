@@ -15,6 +15,61 @@ try {
 $events = getPublicEvents($pdo, $keyword);
 $categories = getAllEventCategories($pdo);
 
+
+// Lima kategori utama sesuai desain LOCKET.
+$categoryDefinitions = [
+    [
+        'label' => 'Music',
+        'aliases' => ['music', 'musik'],
+        'icon' => 'bi-music-note-beamed'
+    ],
+    [
+        'label' => 'Seminar',
+        'aliases' => ['seminar', 'technology', 'teknologi'],
+        'icon' => 'bi-mortarboard'
+    ],
+    [
+        'label' => 'Sport',
+        'aliases' => ['sport', 'olahraga'],
+        'icon' => 'bi-dribbble'
+    ],
+    [
+        'label' => 'Exhibition',
+        'aliases' => ['exhibition', 'pameran'],
+        'icon' => 'bi-easel2'
+    ],
+    [
+        'label' => 'Culinary',
+        'aliases' => ['culinary', 'kuliner'],
+        'icon' => 'bi-cup-hot'
+    ],
+];
+
+$landingCategories = [];
+
+foreach ($categoryDefinitions as $definition) {
+    $queryName = $definition['label'];
+
+    foreach ($categories as $category) {
+        $databaseName = trim((string) ($category['name'] ?? ''));
+
+        if (in_array(
+            mb_strtolower($databaseName),
+            $definition['aliases'],
+            true
+        )) {
+            $queryName = $databaseName;
+            break;
+        }
+    }
+
+    $landingCategories[] = [
+        'label' => $definition['label'],
+        'query' => $queryName,
+        'icon' => $definition['icon']
+    ];
+}
+
 // Ambil harga tiket termurah setiap event dalam satu query.
 $priceStatement = $pdo->query(
     'SELECT event_id, MIN(price) AS min_price
@@ -204,29 +259,60 @@ require_once __DIR__ . '/includes/header.php';
             <?php endif; ?>
         </section>
 
+        
         <section id="kategori" class="lk-section lk-category-section">
+
             <div class="lk-section__heading">
                 <div>
-                    <span class="lk-section__eyebrow">TEMUKAN YANG KAMU SUKA</span>
-                    <h2 class="lk-section-title">Jelajahi Kategori</h2>
+                    <span class="lk-section__eyebrow">
+                        TEMUKAN YANG KAMU SUKA
+                    </span>
+                    <h2 class="lk-section-title">
+                        Jelajahi Kategori
+                    </h2>
                 </div>
             </div>
 
-            <?php if ($categories): ?>
-                <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-<?= min(5, max(1, count($categories))) ?>">
-                    <?php foreach ($categories as $category): ?>
-                        <div class="col">
-                            <a class="lk-category" href="<?= BASE_URL ?>/index.php?q=<?= rawurlencode((string) $category['name']) ?>">
-                                <i class="bi <?= locketLandingEscape(locketLandingCategoryIcon((string) $category['name'])) ?>"></i>
-                                <span><?= locketLandingEscape($category['name']) ?></span>
-                            </a>
-                        </div>
-                    <?php endforeach; ?>
+            
+        <section id="kategori" class="lk-section lk-category-section">
+
+            <div class="lk-section__heading">
+                <div>
+                    <span class="lk-section__eyebrow">
+                        TEMUKAN YANG KAMU SUKA
+                    </span>
+                    <h2 class="lk-section-title">
+                        Jelajahi Kategori
+                    </h2>
                 </div>
-            <?php else: ?>
-                <p class="text-muted">Kategori event belum tersedia.</p>
-            <?php endif; ?>
+            </div>
+
+            <div class="lk-category-list"
+                style="display:flex; flex-direction:row; gap:14px; width:100%;">
+
+                <?php foreach ($landingCategories as $category): ?>
+
+                    <a
+                        class="lk-category"
+                        href="<?= BASE_URL ?>/index.php?q=<?= rawurlencode($category['query']) ?>"
+                        style="flex:1 1 0; width:20%; min-width:0;"
+                    >
+                        <i class="bi <?= locketLandingEscape($category['icon']) ?>"></i>
+
+                        <span>
+                            <?= locketLandingEscape($category['label']) ?>
+                        </span>
+                    </a>
+
+                <?php endforeach; ?>
+
+            </div>
+
         </section>
+
+
+        </section>
+
 
         <section id="event-terdekat" class="lk-section">
             <div class="lk-section__heading">
