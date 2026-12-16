@@ -6,6 +6,8 @@ require_once __DIR__ . '/includes/auth.php';
 $error = getFlash('error');
 $success = getFlash('success');
 
+$success = getFlash('success');
+
 ?>
 
 <!DOCTYPE html>

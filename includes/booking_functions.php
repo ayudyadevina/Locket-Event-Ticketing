@@ -462,10 +462,12 @@ function getBookingDetails(PDO $pdo, int $bookingId): array
 // 10. ADMIN: DAFTAR SEMUA BOOKING
 // ========================================
 
+
 function getAdminBookings(
     PDO $pdo,
     string $keyword = '',
-    string $status = ''
+    string $status = '',
+    int $eventId = 0
 ): array {
     $sql = "SELECT
                 b.id,
@@ -482,11 +484,13 @@ function getAdminBookings(
             FROM bookings b
             INNER JOIN users u ON u.id = b.user_id
             INNER JOIN events e ON e.id = b.event_id
-            LEFT JOIN booking_details bd ON bd.booking_id = b.id";
+            LEFT JOIN booking_details bd
+                ON bd.booking_id = b.id";
 
     $conditions = [];
     $params = [];
 
+    // Pencarian
     if ($keyword !== '') {
         $conditions[] = "(
             b.booking_code LIKE :kw_code
@@ -494,17 +498,30 @@ function getAdminBookings(
             OR u.email LIKE :kw_email
             OR e.name LIKE :kw_event
         )";
+
         $search = '%' . $keyword . '%';
+
         $params['kw_code'] = $search;
         $params['kw_name'] = $search;
         $params['kw_email'] = $search;
         $params['kw_event'] = $search;
     }
 
+    // Filter status
     $allowedStatuses = ['Pending', 'Paid', 'Cancelled'];
-    if ($status !== '' && in_array($status, $allowedStatuses, true)) {
+
+    if (
+        $status !== ''
+        && in_array($status, $allowedStatuses, true)
+    ) {
         $conditions[] = "b.status = :status";
         $params['status'] = $status;
+    }
+
+    // Filter event
+    if ($eventId > 0) {
+        $conditions[] = "b.event_id = :event_id";
+        $params['event_id'] = $eventId;
     }
 
     if (!empty($conditions)) {
@@ -512,9 +529,17 @@ function getAdminBookings(
     }
 
     $sql .= " GROUP BY
-                  b.id, b.booking_code, b.booking_date, b.total_amount, b.status,
-                  u.name, u.email, u.whatsapp, e.name, e.start_date
-              ORDER BY b.booking_date DESC, b.id DESC";
+                b.id,
+                b.booking_code,
+                b.booking_date,
+                b.total_amount,
+                b.status,
+                u.name,
+                u.email,
+                u.whatsapp,
+                e.name,
+                e.start_date
+            ORDER BY b.booking_date DESC, b.id DESC";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);

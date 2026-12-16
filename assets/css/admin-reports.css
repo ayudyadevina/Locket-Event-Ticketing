@@ -1,0 +1,473 @@
+
+/* ==========================================
+   LOCKET - SALES REPORT
+========================================== */
+
+.sales-report-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    color: #111;
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+
+/* ==========================================
+   PAGE HEADER
+========================================== */
+
+.report-page-header {
+    margin-bottom: 25px;
+}
+
+.report-page-header h1 {
+    margin: 0 0 4px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.report-page-header p {
+    margin: 0;
+    color: #333;
+    font-size: 16px;
+}
+
+
+/* ==========================================
+   FILTER SECTION
+========================================== */
+
+.report-filter-section {
+    margin-bottom: 18px;
+}
+
+.report-filter-section h2 {
+    margin-bottom: 4px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.report-date-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 9px;
+}
+
+.report-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.report-form-group label {
+    color: #222;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.report-form-group .form-control,
+.report-form-group .form-select {
+    min-height: 39px;
+    border: 1px solid #777;
+    border-radius: 6px;
+    color: #222;
+    background-color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.report-form-group .form-control:focus,
+.report-form-group .form-select:focus {
+    border-color: #0237B9;
+    box-shadow: 0 0 0 2px rgba(2, 55, 185, .12);
+}
+
+.report-event-filter {
+    margin-bottom: 10px;
+}
+
+.report-filter-button {
+    display: block;
+    width: 100%;
+    min-height: 41px;
+    border: 1px solid #0237B9;
+    border-radius: 6px;
+    color: #fff;
+    background: #0237B9;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.report-filter-button:hover {
+    border-color: #002d99;
+    color: #fff;
+    background: #002d99;
+}
+
+
+/* ==========================================
+   SUMMARY CARDS
+========================================== */
+
+.report-summary-grid {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 60px;
+    margin: 18px 0 23px;
+}
+
+.report-summary-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 212px;
+    min-height: 88px;
+    padding: 12px;
+    border: 1px solid #333;
+    border-radius: 13px;
+    background: #fff;
+    text-align: center;
+}
+
+.report-summary-card p {
+    margin: 0 0 10px;
+    color: #555;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.report-summary-card h3 {
+    margin: 0;
+    color: #111;
+    font-size: 22px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   GENERAL PANEL
+========================================== */
+
+.report-panel {
+    margin-bottom: 22px;
+    padding: 17px 18px;
+    border: 1px solid #444;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.report-panel-header {
+    margin-bottom: 15px;
+}
+
+.report-panel-header h2 {
+    margin: 0 0 3px;
+    color: #111;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.report-panel-header span {
+    color: #555;
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   SALES CHART
+========================================== */
+
+.report-chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 225px;
+}
+
+.report-chart-empty {
+    margin: 7px 0 0;
+    color: #999;
+    font-size: 11px;
+    text-align: center;
+}
+
+
+/* ==========================================
+   SALES BY EVENT
+========================================== */
+
+.report-event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 2px;
+}
+
+.report-event-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.report-event-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.report-event-info strong {
+    color: #111;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.report-event-info span {
+    color: #555;
+    font-size: 11px;
+}
+
+.report-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.report-progress {
+    flex: 1;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #e5e5e5;
+}
+
+.report-progress-bar {
+    height: 100%;
+    min-width: 0;
+    border-radius: 10px;
+    background: #0237B9;
+    transition: width .3s ease;
+}
+
+.report-progress-row > strong {
+    min-width: 43px;
+    color: #111;
+    font-size: 11px;
+    text-align: right;
+}
+
+.report-event-revenue {
+    color: #777;
+    font-size: 10px;
+}
+
+
+/* ==========================================
+   BOOKING HISTORY
+========================================== */
+
+.report-history-section {
+    margin-top: 25px;
+}
+
+.report-history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 13px;
+}
+
+.report-history-header h2 {
+    margin: 0 0 4px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.report-history-header p {
+    margin: 0;
+    color: #888;
+    font-size: 11px;
+}
+
+.report-history-count {
+    padding: 6px 12px;
+    border-radius: 20px;
+    color: #0237B9;
+    background: #E9F1FC;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.report-history-card {
+    overflow: hidden;
+    border: 1px solid #444;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.report-history-table {
+    width: 100%;
+    min-width: 550px;
+    margin: 0;
+}
+
+.report-history-table thead th {
+    padding: 12px 13px;
+    border-bottom: 1px solid #333;
+    color: #111;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.report-history-table tbody td {
+    padding: 11px 13px;
+    border-bottom: 1px solid #eee;
+    color: #222;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.report-history-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.report-history-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.report-history-table td:first-child strong {
+    display: block;
+    color: #0237B9;
+    font-size: 12px;
+}
+
+.report-history-table td:first-child small {
+    display: block;
+    margin-top: 3px;
+    color: #999;
+    font-size: 10px;
+}
+
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.report-empty-state {
+    padding: 30px 15px;
+    color: #999;
+    text-align: center;
+}
+
+.report-empty-state i {
+    display: block;
+    margin-bottom: 10px;
+    color: #9bb2d9;
+    font-size: 30px;
+}
+
+.report-empty-state p {
+    margin: 0;
+    font-size: 11px;
+}
+
+
+/* ==========================================
+   FOOTNOTE
+========================================== */
+
+.report-footnote {
+    margin: 12px 0 0;
+    color: #999;
+    font-size: 10px;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 991.98px) {
+
+    .report-summary-grid {
+        gap: 18px;
+    }
+
+    .report-summary-card {
+        width: 200px;
+    }
+
+}
+
+@media (max-width: 767px) {
+
+    .report-page-header h1 {
+        font-size: 23px;
+    }
+
+    .report-page-header p {
+        font-size: 13px;
+    }
+
+    .report-date-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .report-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .report-summary-card {
+        width: 100%;
+        min-height: 82px;
+        padding: 10px 6px;
+    }
+
+    .report-summary-card p {
+        font-size: 10px;
+    }
+
+    .report-summary-card h3 {
+        font-size: 16px;
+    }
+
+    .report-panel {
+        padding: 13px;
+    }
+
+    .report-chart-wrapper {
+        height: 200px;
+    }
+
+    .report-history-header h2 {
+        font-size: 16px;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .report-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-summary-card {
+        min-height: 75px;
+    }
+
+}

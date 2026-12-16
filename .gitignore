@@ -1,7 +1,9 @@
-# config file
+# Local database configuration
 config/database.php
-.env
 
-# test
-admin/events/*-test.php
-*-test.php
+# Local uploads
+uploads/
+
+# Temporary files
+0
+locket-poster-review.txt

@@ -4,9 +4,7 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/booking_functions.php';
 
-// Hanya customer yang sudah login
-requireRole('user');
-
+// Ambil dan validasi event terlebih dahulu
 $eventId = validateTicketId($_GET['event_id'] ?? null);
 
 $event = $eventId
@@ -17,6 +15,26 @@ if (!$event) {
     http_response_code(404);
     exit('Event tidak ditemukan atau tidak tersedia.');
 }
+
+// Jika pengunjung belum login, simpan tujuan pemesanan
+if (!isLoggedIn()) {
+
+    $_SESSION['_intended_booking'] = [
+        'event_id' => $eventId,
+        'created_at' => time()
+    ];
+
+    setFlash(
+        'error',
+        'Silakan login terlebih dahulu untuk memesan tiket.'
+    );
+
+    header('Location: ' . BASE_URL . '/login.php');
+    exit;
+}
+
+// Pastikan yang login adalah customer, bukan admin
+requireRole('user');
 
 $user = currentUser();
 $contact = getUserContact($pdo, (int) $user['id']);

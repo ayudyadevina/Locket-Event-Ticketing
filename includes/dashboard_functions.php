@@ -29,16 +29,16 @@ function getDashboardStats(PDO $pdo): array
 
     $ticketsSoldStmt = $pdo->query(
         "SELECT COALESCE(SUM(bd.quantity), 0)
-         FROM booking_details bd
-         INNER JOIN bookings b ON b.id = bd.booking_id
-         WHERE b.status = 'Paid'"
+        FROM booking_details bd
+        INNER JOIN bookings b ON b.id = bd.booking_id
+        WHERE b.status = 'Paid'"
     );
     $ticketsSold = (int) $ticketsSoldStmt->fetchColumn();
 
     $revenueStmt = $pdo->query(
         "SELECT COALESCE(SUM(total_amount), 0)
-         FROM bookings
-         WHERE status = 'Paid'"
+        FROM bookings
+        WHERE status = 'Paid'"
     );
     $totalRevenue = (float) $revenueStmt->fetchColumn();
 
@@ -58,11 +58,11 @@ function getDashboardFeaturedEvent(PDO $pdo): ?array
 {
     $stmt = $pdo->query(
         "SELECT id, name, start_date, location
-         FROM events
-         WHERE status = 'published'
-           AND end_date > NOW()
-         ORDER BY start_date ASC, id ASC
-         LIMIT 1"
+        FROM events
+        WHERE status = 'published'
+        AND end_date > NOW()
+        ORDER BY start_date ASC, id ASC
+        LIMIT 1"
     );
 
     $event = $stmt->fetch();
@@ -77,9 +77,9 @@ function getDashboardRecentEvents(PDO $pdo, int $limit = 3): array
 {
     $stmt = $pdo->prepare(
         "SELECT id, name, start_date, end_date, status, poster
-         FROM events
-         ORDER BY created_at DESC, id DESC
-         LIMIT :limit"
+        FROM events
+        ORDER BY created_at DESC, id DESC
+        LIMIT :limit"
     );
     $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
     $stmt->execute();
@@ -93,39 +93,54 @@ function getDashboardRecentEvents(PDO $pdo, int $limit = 3): array
  */
 function getDashboardSalesChart(PDO $pdo, int $rangeDays = 7): array
 {
-    $days = [
-        2 => 'Sen', // DAYOFWEEK MySQL: 1=Min, 2=Sen, ..., 7=Sab
-        3 => 'Sel',
-        4 => 'Rab',
-        5 => 'Kam',
-        6 => 'Jum',
-        7 => 'Sab',
-        1 => 'Min',
-    ];
+    if (!in_array($rangeDays, [7, 30], true)) {
+        $rangeDays = 7;
+    }
 
-    $chart = array_fill_keys(array_values($days), 0);
+    $today = new DateTimeImmutable('today');
+    $startDate = $today->modify('-' . ($rangeDays - 1) . ' days');
+    $endDateExclusive = $today->modify('+1 day');
+
+    // Siapkan satu titik untuk setiap tanggal agar hari tanpa transaksi tetap terlihat.
+    $chartByDate = [];
+
+    for ($index = 0; $index < $rangeDays; $index++) {
+        $date = $startDate->modify('+' . $index . ' days');
+        $dateKey = $date->format('Y-m-d');
+
+        $chartByDate[$dateKey] = [
+            'date' => $dateKey,
+            'label' => $date->format('d/m'),
+            'quantity' => 0,
+        ];
+    }
 
     $stmt = $pdo->prepare(
         "SELECT
-             DAYOFWEEK(b.booking_date) AS dow,
-             COALESCE(SUM(bd.quantity), 0) AS total_qty
-         FROM bookings b
-         INNER JOIN booking_details bd ON bd.booking_id = b.id
-         WHERE b.status = 'Paid'
-           AND b.booking_date >= DATE_SUB(NOW(), INTERVAL :days DAY)
-         GROUP BY DAYOFWEEK(b.booking_date)"
+            DATE(b.booking_date) AS booking_day,
+            COALESCE(SUM(bd.quantity), 0) AS total_qty
+        FROM bookings b
+        INNER JOIN booking_details bd ON bd.booking_id = b.id
+        WHERE b.status = 'Paid'
+        AND b.booking_date >= :start_date
+        AND b.booking_date < :end_date
+        GROUP BY DATE(b.booking_date)"
     );
-    $stmt->bindValue(':days', $rangeDays, PDO::PARAM_INT);
-    $stmt->execute();
+
+    $stmt->execute([
+        'start_date' => $startDate->format('Y-m-d 00:00:00'),
+        'end_date' => $endDateExclusive->format('Y-m-d 00:00:00'),
+    ]);
 
     foreach ($stmt->fetchAll() as $row) {
-        $dow = (int) $row['dow'];
-        if (isset($days[$dow])) {
-            $chart[$days[$dow]] = (int) $row['total_qty'];
+        $dateKey = (string) $row['booking_day'];
+
+        if (isset($chartByDate[$dateKey])) {
+            $chartByDate[$dateKey]['quantity'] = (int) $row['total_qty'];
         }
     }
 
-    return $chart;
+    return array_values($chartByDate);
 }
 
 /**
@@ -135,14 +150,14 @@ function getDashboardRecentBookings(PDO $pdo, int $limit = 5): array
 {
     $stmt = $pdo->prepare(
         "SELECT
-             b.booking_code,
-             u.name AS customer_name,
-             b.total_amount,
-             b.status
-         FROM bookings b
-         INNER JOIN users u ON u.id = b.user_id
-         ORDER BY b.booking_date DESC, b.id DESC
-         LIMIT :limit"
+            b.booking_code,
+            u.name AS customer_name,
+            b.total_amount,
+            b.status
+        FROM bookings b
+        INNER JOIN users u ON u.id = b.user_id
+        ORDER BY b.booking_date DESC, b.id DESC
+        LIMIT :limit"
     );
     $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
     $stmt->execute();
