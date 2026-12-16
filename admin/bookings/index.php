@@ -728,51 +728,55 @@ require_once __DIR__ . '/../../includes/header.php';
 
 
                                         <!-- DELETE -->
-                                        <form
-                                            method="POST"
-                                            action="<?= h(BASE_URL . '/admin/bookings/delete.php') ?>"
-                                            onsubmit="return confirm('Hapus pemesanan <?= h($booking['booking_code']) ?> secara permanen? Data transaksi ini tidak dapat dikembalikan.')"
-                                        >
+                                        <?php if ($booking['status'] === 'Cancelled'): ?>
 
-                                            <input
-                                                type="hidden"
-                                                name="csrf_token"
-                                                value="<?= h(csrfToken()) ?>"
+                                            <form
+                                                method="POST"
+                                                action="<?= h(BASE_URL . '/admin/bookings/delete.php') ?>"
+                                                onsubmit="return confirm('Hapus pemesanan <?= h($booking['booking_code']) ?> secara permanen? Data transaksi ini tidak dapat dikembalikan.')"
                                             >
 
-                                            <input
-                                                type="hidden"
-                                                name="id"
-                                                value="<?= (int) $booking['id'] ?>"
-                                            >
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="<?= h(csrfToken()) ?>"
+                                                >
 
-                                            <input
-                                                type="hidden"
-                                                name="return_q"
-                                                value="<?= h($keyword) ?>"
-                                            >
+                                                <input
+                                                    type="hidden"
+                                                    name="id"
+                                                    value="<?= (int) $booking['id'] ?>"
+                                                >
 
-                                            <input
-                                                type="hidden"
-                                                name="return_status"
-                                                value="<?= h($statusFilter) ?>"
-                                            >
+                                                <input
+                                                    type="hidden"
+                                                    name="return_q"
+                                                    value="<?= h($keyword) ?>"
+                                                >
 
-                                            <input
-                                                type="hidden"
-                                                name="return_event_id"
-                                                value="<?= (int) $eventFilter ?>"
-                                            >
+                                                <input
+                                                    type="hidden"
+                                                    name="return_status"
+                                                    value="<?= h($statusFilter) ?>"
+                                                >
 
-                                            <button
-                                                type="submit"
-                                                class="booking-action-btn action-delete"
-                                                title="Hapus pemesanan"
-                                            >
-                                                <i class="bi bi-trash"></i>
-                                            </button>
+                                                <input
+                                                    type="hidden"
+                                                    name="return_event_id"
+                                                    value="<?= (int) $eventFilter ?>"
+                                                >
 
-                                        </form>
+                                                <button
+                                                    type="submit"
+                                                    class="booking-action-btn action-delete"
+                                                    title="Hapus pemesanan"
+                                                >
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+
+                                            </form>
+
+                                        <?php endif; ?>
 
                                     </div>
 

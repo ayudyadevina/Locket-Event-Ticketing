@@ -56,6 +56,7 @@ try {
 
 $defaultStats = [
     'total_events' => 0,
+    'total_users' => 0,
     'total_ticket_types' => 0,
     'total_bookings' => 0,
     'tickets_sold' => 0,
@@ -203,6 +204,7 @@ require_once __DIR__ . '/../includes/header.php';
         $statCards = [
             ['label' => 'Total Pendapatan', 'key' => 'total_revenue', 'currency' => true],
             ['label' => 'Total Event', 'key' => 'total_events'],
+            ['label' => 'Total Pengguna', 'key' => 'total_users'],
             ['label' => 'Tiket Terjual', 'key' => 'tickets_sold'],
             ['label' => 'Jenis Tiket', 'key' => 'total_ticket_types'],
             ['label' => 'Total Pemesanan', 'key' => 'total_bookings'],

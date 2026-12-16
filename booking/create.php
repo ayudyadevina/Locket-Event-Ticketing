@@ -43,120 +43,103 @@ $tickets = getAdminTicketTypesByEventId($pdo, $eventId);
 $error = getFlash('error');
 $success = getFlash('success');
 
+$layout = 'public';
+$pageTitle = 'Pesan Tiket | LOCKET';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Pesan Tiket</title>
-</head>
+<div class="container py-4 py-lg-5" style="max-width: 820px;">
+    <a href="<?= h(BASE_URL . '/event-detail.php?id=' . (int) $eventId) ?>" class="btn btn-sm btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left me-1"></i>Kembali ke Detail Event
+    </a>
 
-<body>
+    <h1 class="h3 fw-bold mb-3">Pilih Pesananmu</h1>
 
-    <a href="<?= BASE_URL ?>/index.php">Kembali</a>
-
-    <h1>Pilih Pesananmu</h1>
-
-    <h2><?= h($event['name']) ?></h2>
-
-    <p>
-        <?= h($event['start_date']) ?>
-        s/d
-        <?= h($event['end_date']) ?>
-        <br>
-        <?= h($event['location']) ?>
-    </p>
+    <div class="card border mb-4">
+        <div class="card-body">
+            <h2 class="h5 fw-bold mb-2"><?= h($event['name']) ?></h2>
+            <div class="text-muted small">
+                <div><i class="bi bi-calendar-event me-2"></i><?= h($event['start_date']) ?> s/d <?= h($event['end_date']) ?></div>
+                <div><i class="bi bi-geo-alt me-2"></i><?= h($event['location']) ?></div>
+            </div>
+        </div>
+    </div>
 
     <?php if ($error): ?>
-        <p style="color: red;"><?= h($error) ?></p>
+        <div class="alert alert-danger" role="alert"><?= h($error) ?></div>
     <?php endif; ?>
 
     <?php if ($success): ?>
-        <p style="color: green;"><?= h($success) ?></p>
+        <div class="alert alert-success" role="alert"><?= h($success) ?></div>
     <?php endif; ?>
-
 
     <!-- DATA PEMESAN (hanya ditampilkan) -->
-
-    <h3>Data Pemesan</h3>
-
-    <p>
-        Nama: <?= h($contact['name'] ?? '-') ?><br>
-        Email: <?= h($contact['email'] ?? '-') ?><br>
-        WhatsApp: <?= h($contact['whatsapp'] ?: '-') ?>
-    </p>
-
+    <div class="card border mb-4">
+        <div class="card-header bg-light fw-semibold">Data Pemesan</div>
+        <div class="card-body">
+            <div class="row g-2 small">
+                <div class="col-md-4"><span class="text-muted d-block">Nama</span><strong><?= h($contact['name'] ?? '-') ?></strong></div>
+                <div class="col-md-4"><span class="text-muted d-block">Email</span><strong><?= h($contact['email'] ?? '-') ?></strong></div>
+                <div class="col-md-4"><span class="text-muted d-block">WhatsApp</span><strong><?= h($contact['whatsapp'] ?: '-') ?></strong></div>
+            </div>
+        </div>
+    </div>
 
     <!-- FORM PEMESANAN -->
-
     <?php if (empty($tickets)): ?>
-
-        <p>Belum ada jenis tiket untuk event ini.</p>
-
+        <div class="alert alert-info">Belum ada jenis tiket untuk event ini.</div>
     <?php else: ?>
+        <form action="<?= h(BASE_URL . '/booking/store.php') ?>" method="POST">
+            <input type="hidden" name="csrf_token" value="<?= h(csrfToken()) ?>">
+            <input type="hidden" name="event_id" value="<?= (int) $eventId ?>">
 
-        <form action="<?= BASE_URL ?>/booking/store.php"
-              method="POST">
+            <div class="vstack gap-3 mb-3">
+                <?php foreach ($tickets as $ticket): ?>
+                    <?php
+                        $remaining = max(0, (int) $ticket['remaining_quota']);
+                        $maxQty = min($remaining, BOOKING_MAX_QUANTITY);
+                    ?>
+                    <div class="card border">
+                        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <div>
+                                <span class="badge <?= $remaining > 0 ? 'text-bg-success' : 'text-bg-secondary' ?> mb-2">
+                                    <?= $remaining > 0 ? 'On Sale' : 'Sold Out' ?>
+                                </span>
+                                <h3 class="h5 fw-bold mb-1"><?= h($ticket['name']) ?></h3>
+                                <div class="fw-semibold text-primary">
+                                    Rp<?= number_format((float) $ticket['price'], 2, ',', '.') ?>
+                                </div>
+                                <?php if ($remaining > 0): ?>
+                                    <div class="small text-muted mt-1">Sisa kuota: <?= $remaining ?></div>
+                                <?php endif; ?>
+                            </div>
 
-            <input type="hidden"
-                   name="csrf_token"
-                   value="<?= h(csrfToken()) ?>">
+                            <?php if ($remaining > 0): ?>
+                                <div style="width: 130px;">
+                                    <label for="qty_<?= (int) $ticket['id'] ?>" class="form-label small mb-1">Jumlah</label>
+                                    <input
+                                        type="number"
+                                        id="qty_<?= (int) $ticket['id'] ?>"
+                                        class="form-control"
+                                        name="qty[<?= (int) $ticket['id'] ?>]"
+                                        value="0"
+                                        min="0"
+                                        max="<?= $maxQty ?>"
+                                        step="1"
+                                    >
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
 
-            <input type="hidden"
-                   name="event_id"
-                   value="<?= (int) $eventId ?>">
-
-            <?php foreach ($tickets as $ticket): ?>
-
-                <?php
-                    $remaining = max(0, (int) $ticket['remaining_quota']);
-                    $maxQty = min($remaining, BOOKING_MAX_QUANTITY);
-                ?>
-
-                <div>
-
-                    <p><?= $remaining > 0 ? 'On Sale' : 'Sold Out' ?></p>
-
-                    <h4><?= h($ticket['name']) ?></h4>
-
-                    <p>
-                        Rp<?= number_format(
-                            (float) $ticket['price'],
-                            2, ',', '.'
-                        ) ?>
-                    </p>
-
-                    <?php if ($remaining > 0): ?>
-
-                        <p>Sisa kuota: <?= $remaining ?></p>
-
-                        <label>Jumlah</label>
-                        <input type="number"
-                               name="qty[<?= (int) $ticket['id'] ?>]"
-                               value="0"
-                               min="0"
-                               max="<?= $maxQty ?>"
-                               step="1">
-
-                    <?php endif; ?>
-
-                </div>
-
-                <hr>
-
-            <?php endforeach; ?>
-
-            <p>
-                Maksimal <?= BOOKING_MAX_QUANTITY ?> tiket
-                per pemesanan.
-            </p>
-
-            <button type="submit">Beli Sekarang</button>
-
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="small text-muted">Maksimal <?= BOOKING_MAX_QUANTITY ?> tiket per pemesanan.</span>
+                <button type="submit" class="btn btn-locket px-4">Beli Sekarang</button>
+            </div>
         </form>
-
     <?php endif; ?>
+</div>
 
-</body>
-</html>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

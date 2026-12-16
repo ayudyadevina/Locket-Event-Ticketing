@@ -74,7 +74,7 @@ try {
 
     // Kunci dan periksa booking
     $stmt = $pdo->prepare(
-        "SELECT booking_code
+        "SELECT booking_code, status
          FROM bookings
          WHERE id = :id
          LIMIT 1
@@ -88,6 +88,12 @@ try {
     if (!$booking) {
         throw new InvalidArgumentException(
             'Pemesanan tidak ditemukan.'
+        );
+    }
+
+    if ($booking['status'] !== 'Cancelled') {
+        throw new InvalidArgumentException(
+            'Hanya pemesanan berstatus Dibatalkan yang dapat dihapus agar riwayat transaksi dan kuota tetap terjaga.'
         );
     }
 

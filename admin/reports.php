@@ -46,7 +46,7 @@ try {
     if ($selectedEventId > 0) {
         $selectedEvent = getEventById($pdo, $selectedEventId);
         if ($selectedEvent) {
-            $ticketBreakdown = getEventTicketTypeReport($pdo, $selectedEventId);
+            $ticketBreakdown = getEventTicketTypeReport($pdo, $selectedEventId, $startDate, $endDate);
         }
     }
 } catch (PDOException $e) {
@@ -63,6 +63,15 @@ foreach ($eventReports as $row) {
     $totalTicketsSold += (int) $row['tickets_sold'];
     $totalPaidBookings += (int) $row['paid_bookings'];
 }
+
+$baseFilterParams = array_filter([
+    'q' => $keyword !== '' ? $keyword : null,
+    'start_date' => $startDate,
+    'end_date' => $endDate,
+], static fn($v): bool => $v !== null);
+
+$closeDetailUrl = BASE_URL . '/admin/reports.php'
+    . (!empty($baseFilterParams) ? '?' . http_build_query($baseFilterParams) : '');
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
@@ -114,7 +123,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <strong>Rincian Tiket: <?= h($selectedEvent['name']) ?></strong>
                     <span class="badge text-bg-primary ms-2"><?= h($selectedEvent['category_name']) ?></span>
                 </div>
-                <a href="<?= h(BASE_URL . '/admin/reports.php') ?>" class="btn btn-sm btn-outline-secondary">
+                <a href="<?= h($closeDetailUrl) ?>" class="btn btn-sm btn-outline-secondary">
                     Tutup Rincian
                 </a>
             </div>
@@ -221,8 +230,13 @@ require_once __DIR__ . '/../includes/header.php';
                                 <td class="text-center fw-semibold"><?= (int) $row['tickets_sold'] ?></td>
                                 <td class="text-end fw-semibold">Rp<?= number_format((float) $row['revenue'], 2, ',', '.') ?></td>
                                 <td class="text-end">
+                                    <?php
+                                        $detailUrl = BASE_URL . '/admin/reports.php?' . http_build_query(
+                                            array_merge($baseFilterParams, ['event_id' => (int) $row['id']])
+                                        );
+                                    ?>
                                     <a
-                                        href="<?= h(BASE_URL . '/admin/reports.php?event_id=' . (int) $row['id']) ?>"
+                                        href="<?= h($detailUrl) ?>"
                                         class="btn btn-sm btn-outline-primary"
                                     >
                                         Detail Tiket

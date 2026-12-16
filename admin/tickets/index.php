@@ -18,6 +18,8 @@ if (mb_strlen($keyword) > 150) {
 
 $events = [];
 $dbError = null;
+$success = getFlash('success');
+$error = getFlash('error');
 
 try {
     $sql = "SELECT
@@ -75,8 +77,18 @@ require_once __DIR__ . '/../../includes/header.php';
         </div>
     </div>
 
-    <?php if ($dbError): ?>
-        <div class="alert alert-danger" role="alert"><?= h($dbError) ?></div>
+    <?php if ($success): ?>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <?= h($success) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($error || $dbError): ?>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <?= h($error ?: $dbError) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
     <?php endif; ?>
 
     <form method="GET" action="<?= h(BASE_URL . '/admin/tickets/index.php') ?>" class="row g-2 align-items-center mb-3">

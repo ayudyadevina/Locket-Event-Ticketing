@@ -813,6 +813,12 @@ $adminNavigation = [
                                         <i class="bi bi-grid-1x2 me-2"></i>Dashboard Admin
                                     </a>
                                 </li>
+                            <?php else: ?>
+                                <li>
+                                    <a class="dropdown-item" href="<?= $baseUrl ?>/user/dashboard.php">
+                                        <i class="bi bi-ticket-perforated me-2"></i>Pesanan Saya
+                                    </a>
+                                </li>
                             <?php endif; ?>
                             <li>
                                 <a class="dropdown-item" href="<?= $baseUrl ?>/logout.php">
@@ -822,7 +828,12 @@ $adminNavigation = [
                         <?php else: ?>
                             <li>
                                 <a class="dropdown-item" href="<?= $baseUrl ?>/login.php">
-                                    <i class="bi bi-box-arrow-in-right me-2"></i>Masuk Admin
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="<?= $baseUrl ?>/register.php">
+                                    <i class="bi bi-person-plus me-2"></i>Daftar
                                 </a>
                             </li>
                         <?php endif; ?>

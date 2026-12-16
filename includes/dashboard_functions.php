@@ -24,6 +24,7 @@ function getAdminDashboardData(PDO $pdo, int $rangeDays = 7): array
 function getDashboardStats(PDO $pdo): array
 {
     $totalEvents = (int) $pdo->query("SELECT COUNT(*) FROM events")->fetchColumn();
+    $totalUsers = (int) $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
     $totalTicketTypes = (int) $pdo->query("SELECT COUNT(*) FROM ticket_types")->fetchColumn();
     $totalBookings = (int) $pdo->query("SELECT COUNT(*) FROM bookings")->fetchColumn();
 
@@ -44,6 +45,7 @@ function getDashboardStats(PDO $pdo): array
 
     return [
         'total_events' => $totalEvents,
+        'total_users' => $totalUsers,
         'total_ticket_types' => $totalTicketTypes,
         'total_bookings' => $totalBookings,
         'tickets_sold' => $ticketsSold,
@@ -227,8 +229,25 @@ function getEventSalesReport(
 /**
  * Mengambil rincian penjualan per jenis tiket untuk satu event.
  */
-function getEventTicketTypeReport(PDO $pdo, int $eventId): array
-{
+function getEventTicketTypeReport(
+    PDO $pdo,
+    int $eventId,
+    ?string $startDate = null,
+    ?string $endDate = null
+): array {
+    $joinDateFilter = '';
+    $params = ['event_id' => $eventId];
+
+    if ($startDate !== null) {
+        $joinDateFilter .= " AND b.booking_date >= :start_date";
+        $params['start_date'] = $startDate . ' 00:00:00';
+    }
+
+    if ($endDate !== null) {
+        $joinDateFilter .= " AND b.booking_date <= :end_date";
+        $params['end_date'] = $endDate . ' 23:59:59';
+    }
+
     $stmt = $pdo->prepare(
         "SELECT
              tt.id,
@@ -240,12 +259,12 @@ function getEventTicketTypeReport(PDO $pdo, int $eventId): array
              COALESCE(SUM(CASE WHEN b.status = 'Paid' THEN bd.subtotal ELSE 0 END), 0) AS revenue
          FROM ticket_types tt
          LEFT JOIN booking_details bd ON bd.ticket_type_id = tt.id
-         LEFT JOIN bookings b ON b.id = bd.booking_id
+         LEFT JOIN bookings b ON b.id = bd.booking_id {$joinDateFilter}
          WHERE tt.event_id = :event_id
          GROUP BY tt.id, tt.name, tt.price, tt.quota
          ORDER BY tt.price ASC, tt.id ASC"
     );
-    $stmt->execute(['event_id' => $eventId]);
+    $stmt->execute($params);
 
     return $stmt->fetchAll();
 }
