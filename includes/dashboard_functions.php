@@ -164,3 +164,89 @@ function getDashboardRecentBookings(PDO $pdo, int $limit = 5): array
 
     return $stmt->fetchAll();
 }
+
+/**
+ * Mengambil laporan penjualan per event (mendukung pencarian & rentang tanggal booking).
+ */
+function getEventSalesReport(
+    PDO $pdo,
+    string $keyword = '',
+    ?string $startDate = null,
+    ?string $endDate = null
+): array {
+    $joinDateFilter = '';
+    $params = [];
+
+    if ($startDate !== null) {
+        $joinDateFilter .= " AND b.booking_date >= :start_date";
+        $params['start_date'] = $startDate . ' 00:00:00';
+    }
+
+    if ($endDate !== null) {
+        $joinDateFilter .= " AND b.booking_date <= :end_date";
+        $params['end_date'] = $endDate . ' 23:59:59';
+    }
+
+    $sql = "SELECT
+                e.id,
+                e.name,
+                e.start_date,
+                e.status,
+                c.name AS category_name,
+                COUNT(DISTINCT CASE WHEN b.status = 'Paid' THEN b.id END) AS paid_bookings,
+                COUNT(DISTINCT CASE WHEN b.status = 'Pending' THEN b.id END) AS pending_bookings,
+                COALESCE(SUM(CASE WHEN b.status = 'Paid' THEN bd.quantity ELSE 0 END), 0) AS tickets_sold,
+                COALESCE(SUM(CASE WHEN b.status = 'Pending' THEN bd.quantity ELSE 0 END), 0) AS pending_tickets,
+                COALESCE(SUM(CASE WHEN b.status = 'Paid' THEN bd.subtotal ELSE 0 END), 0) AS revenue
+            FROM events e
+            INNER JOIN event_categories c ON c.id = e.category_id
+            LEFT JOIN bookings b ON b.event_id = e.id {$joinDateFilter}
+            LEFT JOIN booking_details bd ON bd.booking_id = b.id";
+
+    if ($keyword !== '') {
+        $sql .= " WHERE (
+                      e.name LIKE :kw_event
+                      OR c.name LIKE :kw_cat
+                      OR e.location LIKE :kw_loc
+                  )";
+        $search = '%' . $keyword . '%';
+        $params['kw_event'] = $search;
+        $params['kw_cat'] = $search;
+        $params['kw_loc'] = $search;
+    }
+
+    $sql .= " GROUP BY e.id, e.name, e.start_date, e.status, c.name
+              ORDER BY revenue DESC, tickets_sold DESC, e.start_date DESC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll();
+}
+
+/**
+ * Mengambil rincian penjualan per jenis tiket untuk satu event.
+ */
+function getEventTicketTypeReport(PDO $pdo, int $eventId): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT
+             tt.id,
+             tt.name,
+             tt.price,
+             tt.quota,
+             COALESCE(SUM(CASE WHEN b.status = 'Paid' THEN bd.quantity ELSE 0 END), 0) AS paid_qty,
+             COALESCE(SUM(CASE WHEN b.status = 'Pending' THEN bd.quantity ELSE 0 END), 0) AS pending_qty,
+             COALESCE(SUM(CASE WHEN b.status = 'Paid' THEN bd.subtotal ELSE 0 END), 0) AS revenue
+         FROM ticket_types tt
+         LEFT JOIN booking_details bd ON bd.ticket_type_id = tt.id
+         LEFT JOIN bookings b ON b.id = bd.booking_id
+         WHERE tt.event_id = :event_id
+         GROUP BY tt.id, tt.name, tt.price, tt.quota
+         ORDER BY tt.price ASC, tt.id ASC"
+    );
+    $stmt->execute(['event_id' => $eventId]);
+
+    return $stmt->fetchAll();
+}
+

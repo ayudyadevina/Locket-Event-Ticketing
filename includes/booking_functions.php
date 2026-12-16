@@ -648,3 +648,50 @@ function updateBookingStatus(
         throw $e;
     }
 }
+
+
+// ========================================
+// 13. CUSTOMER: RIWAYAT BOOKING MILIK USER
+// ========================================
+
+function getUserBookings(
+    PDO $pdo,
+    int $userId,
+    string $status = ''
+): array {
+    $sql = "SELECT
+                b.id,
+                b.booking_code,
+                b.booking_date,
+                b.total_amount,
+                b.status,
+                e.id AS event_id,
+                e.name AS event_name,
+                e.location,
+                e.start_date,
+                e.end_date,
+                COALESCE(SUM(bd.quantity), 0) AS total_tickets
+            FROM bookings b
+            INNER JOIN events e ON e.id = b.event_id
+            LEFT JOIN booking_details bd ON bd.booking_id = b.id
+            WHERE b.user_id = :user_id";
+
+    $params = ['user_id' => $userId];
+
+    $allowedStatuses = ['Pending', 'Paid', 'Cancelled'];
+    if ($status !== '' && in_array($status, $allowedStatuses, true)) {
+        $sql .= " AND b.status = :status";
+        $params['status'] = $status;
+    }
+
+    $sql .= " GROUP BY
+                  b.id, b.booking_code, b.booking_date, b.total_amount, b.status,
+                  e.id, e.name, e.location, e.start_date, e.end_date
+              ORDER BY b.booking_date DESC, b.id DESC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll();
+}
+

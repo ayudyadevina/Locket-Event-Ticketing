@@ -96,7 +96,29 @@ try {
         );
 
 
-        // Redirect berdasarkan role
+        // Redirect ke halaman yang dituju sebelumnya (jika aman dan sesuai role)
+        $intendedUrl = $_SESSION['_redirect_after_login'] ?? null;
+        unset($_SESSION['_redirect_after_login']);
+
+        $adminPrefix = rtrim(BASE_URL, '/') . '/admin/';
+
+        if (
+            is_string($intendedUrl)
+            && str_starts_with($intendedUrl, '/')
+            && !str_starts_with($intendedUrl, '//')
+            && !str_contains($intendedUrl, '\\')
+        ) {
+            $isAdminUrl = str_starts_with($intendedUrl, $adminPrefix);
+
+            // Admin hanya boleh kembali ke halaman admin,
+            // customer hanya ke halaman non-admin
+            if (($user['role'] === 'admin') === $isAdminUrl) {
+                unset($_SESSION['_intended_booking']);
+                header('Location: ' . $intendedUrl);
+                exit;
+            }
+        }
+
         if ($user['role'] === 'admin') {
 
             // Admin selalu menuju dashboard

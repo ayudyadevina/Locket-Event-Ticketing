@@ -51,6 +51,14 @@ function requireLogin(): void
 {
     if (!isLoggedIn()) {
 
+        if (
+            ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
+            && !empty($_SERVER['REQUEST_URI'])
+            && is_string($_SERVER['REQUEST_URI'])
+        ) {
+            $_SESSION['_redirect_after_login'] = $_SERVER['REQUEST_URI'];
+        }
+
         setFlash('error', 'Silakan login terlebih dahulu.');
 
         header('Location: ' . BASE_URL . '/login.php');

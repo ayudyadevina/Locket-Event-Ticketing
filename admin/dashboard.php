@@ -70,26 +70,22 @@ $featuredEvent = is_array($featuredEvent ?? null) ? $featuredEvent : null;
 $recentEvents = is_array($recentEvents ?? null) ? array_slice($recentEvents, 0, 3) : [];
 $recentBookings = is_array($recentBookings ?? null) ? array_slice($recentBookings, 0, 5) : [];
 
-$defaultWeeklyChart = [
-    'Sen' => 0,
-    'Sel' => 0,
-    'Rab' => 0,
-    'Kam' => 0,
-    'Jum' => 0,
-    'Sab' => 0,
-    'Min' => 0,
+$weeklyChart = is_array($weeklyChart ?? null) ? array_values($weeklyChart) : [];
+
+$chartQuantities = array_map(
+    static fn($point): int => max(0, (int) (is_array($point) ? ($point['quantity'] ?? 0) : $point)),
+    $weeklyChart
+);
+$rawChartMax = !empty($chartQuantities) ? max($chartQuantities) : 0;
+$hasChartData = $rawChartMax > 0;
+$chartAxisMax = max(4, (int) (ceil($rawChartMax / 4) * 4));
+$chartAxisSteps = [
+    $chartAxisMax,
+    (int) ($chartAxisMax * 0.75),
+    (int) ($chartAxisMax * 0.5),
+    (int) ($chartAxisMax * 0.25),
+    0,
 ];
-
-$weeklyChart = is_array($weeklyChart ?? null)
-    ? array_merge($defaultWeeklyChart, $weeklyChart)
-    : $defaultWeeklyChart;
-
-$selectedRange = (string) ($_GET['range'] ?? '7');
-if (!in_array($selectedRange, ['7', '30'], true)) {
-    $selectedRange = '7';
-}
-
-$chartMaxValue = max(1, max(array_map('intval', array_values($weeklyChart))));
 
 $formatCurrency = static function ($value): string {
     return 'Rp' . number_format((float) $value, 2, ',', '.');
