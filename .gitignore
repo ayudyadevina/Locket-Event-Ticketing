@@ -1,8 +1,12 @@
 # Local database configuration
 config/database.php
+config/database.local.php
 
 # Local uploads
-uploads/
+uploads/*
+!uploads/events/
+uploads/events/*
+!uploads/events/.htaccess
 
 # Temporary files
 0
