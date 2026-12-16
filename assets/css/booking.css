@@ -1,0 +1,689 @@
+/* ==========================================
+   LOCKET - BOOKING / PILIH TIKET
+   Styling khusus halaman booking/create.php
+========================================== */
+
+:root {
+    --booking-blue: #063BB9;
+    --booking-blue-dark: #002F9D;
+    --booking-pale-blue: #E8F1FC;
+    --booking-text: #111111;
+    --booking-muted: #858585;
+    --booking-border: #202020;
+}
+
+/* Header publik pada halaman booking */
+.public-navbar {
+    min-height: 100px;
+    padding: 12px 3.2%;
+    border-bottom: 1px solid #111;
+    background: #fff;
+}
+
+.public-navbar .locket-brand {
+    width: 230px;
+    min-width: 210px;
+    height: 58px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.public-navbar .locket-brand-icon {
+    display: none;
+}
+
+.public-navbar .locket-brand > span:last-child {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: url("../images/logo-locket.png") left center / contain no-repeat;
+    font-size: 0;
+    letter-spacing: 0;
+}
+
+.public-nav-category {
+    font-size: 20px;
+}
+
+.public-search {
+    width: min(100%, 405px);
+}
+
+.public-search .input-group {
+    border-width: 1.5px;
+}
+
+.public-search .form-control {
+    font-size: 15px;
+}
+
+.profile-button {
+    width: 54px;
+    height: 54px;
+    font-size: 42px;
+}
+
+/* Progress bar */
+.booking-progress {
+    width: 100%;
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    color: #fff;
+    background: var(--booking-blue);
+}
+
+.booking-progress-inner {
+    width: min(1050px, 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.booking-progress-step {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: rgba(255, 255, 255, .72);
+    white-space: nowrap;
+}
+
+.booking-progress-step .step-number {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    border: 1.5px solid rgba(255, 255, 255, .7);
+    border-radius: 50%;
+    font-size: 17px;
+}
+
+.booking-progress-step .step-label {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.booking-progress-step.is-active {
+    color: #fff;
+}
+
+.booking-progress-step.is-active .step-number {
+    color: var(--booking-blue);
+    border-color: #fff;
+    background: #fff;
+}
+
+.step-arrow {
+    color: rgba(255, 255, 255, .85);
+    font-size: 27px;
+    line-height: 1;
+}
+
+/* Main layout */
+.booking-page {
+    width: 100%;
+    color: var(--booking-text);
+    font-family: "Poppins", Arial, sans-serif;
+}
+
+.booking-main {
+    width: min(1260px, calc(100% - 64px));
+    margin: 60px auto 0;
+}
+
+.booking-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(360px, .9fr);
+    align-items: start;
+    gap: 48px;
+}
+
+/* Left ticket panel */
+.booking-ticket-panel {
+    min-width: 0;
+    min-height: 575px;
+    padding: 30px 18px 35px;
+    border-radius: 10px;
+    background: var(--booking-pale-blue);
+}
+
+.booking-ticket-panel > h1 {
+    margin: 0 0 62px;
+    padding: 0 0 0 0;
+    color: #080808;
+    font-size: clamp(25px, 2.4vw, 34px);
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.booking-ticket-list {
+    display: flex;
+    flex-direction: column;
+    gap: 42px;
+}
+
+/* Individual ticket card */
+.booking-ticket-card {
+    padding: 14px 16px 17px;
+    border: 1.3px solid var(--booking-border);
+    border-radius: 16px;
+    background: #fff;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.booking-ticket-card:hover {
+    border-color: var(--booking-blue);
+    box-shadow: 0 5px 16px rgba(2, 55, 185, .08);
+}
+
+.ticket-card-heading {
+    padding: 0 10px 13px;
+    border-bottom: 1px solid #222;
+}
+
+.ticket-status {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 0;
+    color: #111;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ticket-status.is-sold {
+    color: #111;
+}
+
+.ticket-card-heading h2 {
+    margin: 0;
+    color: #111;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.ticket-description {
+    margin: 10px 10px 0;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ticket-card-bottom {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 10px 0;
+}
+
+.ticket-price-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ticket-price-block strong {
+    color: var(--booking-blue);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.ticket-price-block small {
+    color: #777;
+    font-size: 10px;
+}
+
+.booking-quantity {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.quantity-button {
+    width: 27px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    color: #111;
+    background: transparent;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.quantity-button:hover:not(:disabled) {
+    color: var(--booking-blue);
+}
+
+.quantity-button:disabled {
+    color: #b7b7b7;
+    cursor: not-allowed;
+}
+
+.booking-quantity input {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    color: #111;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.booking-quantity input::-webkit-inner-spin-button,
+.booking-quantity input::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+.sold-out-label {
+    color: #a0a0a0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.booking-ticket-card.is-sold-out {
+    opacity: .82;
+}
+
+.booking-limit-note {
+    margin: 20px 8px 0;
+    color: #6f7d91;
+    font-size: 11px;
+}
+
+/* Summary card */
+.booking-summary-card {
+    position: sticky;
+    top: 25px;
+    padding: 29px 19px 17px;
+    border: 1.2px solid #111;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.booking-summary-card h2 {
+    margin: 0 0 28px;
+    color: #080808;
+    font-size: clamp(24px, 2.2vw, 33px);
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.summary-ticket-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0 5px 12px;
+}
+
+.summary-ticket-heading strong {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.summary-ticket-heading span {
+    color: #888;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.summary-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.summary-ticket-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 0 5px 13px;
+}
+
+.summary-ticket-name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.summary-ticket-name strong {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.summary-ticket-name small {
+    color: #888;
+    font-size: 12px;
+}
+
+.summary-ticket-item > span {
+    flex: 0 0 auto;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.summary-divider {
+    height: 1px;
+    margin: 8px -5px 13px;
+    background: #bdbdbd;
+}
+
+.summary-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 0 5px;
+    color: #858585;
+    font-size: 14px;
+}
+
+.summary-total-row strong {
+    color: #858585;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.summary-grand-total {
+    color: #111;
+}
+
+.summary-grand-total strong {
+    color: #111;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.booking-submit-button {
+    width: min(100%, 340px);
+    min-height: 45px;
+    display: block;
+    margin: 43px auto 0;
+    padding: 10px 20px;
+    border: 1px solid var(--booking-blue);
+    border-radius: 0;
+    color: #fff;
+    background: var(--booking-blue);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.booking-submit-button:hover:not(:disabled) {
+    border-color: var(--booking-blue-dark);
+    background: var(--booking-blue-dark);
+}
+
+.booking-submit-button:disabled {
+    border-color: #b8c4dc;
+    background: #b8c4dc;
+    cursor: not-allowed;
+}
+
+.summary-secure-note {
+    margin: 13px 4px 0;
+    color: #888;
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.summary-secure-note i {
+    margin-right: 3px;
+    color: var(--booking-blue);
+}
+
+/* Alerts and empty state */
+.booking-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: -38px 0 25px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.booking-alert-error {
+    color: #a51f2b;
+    background: #fff0f1;
+}
+
+.booking-alert-success {
+    color: #176b3a;
+    background: #eaf8ef;
+}
+
+.booking-empty {
+    padding: 55px 20px;
+    border: 1px dashed #bdcce2;
+    border-radius: 13px;
+    background: rgba(255,255,255,.75);
+    text-align: center;
+}
+
+.booking-empty > i {
+    color: var(--booking-blue);
+    font-size: 35px;
+}
+
+.booking-empty h2 {
+    margin: 12px 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.booking-empty p {
+    margin: 0;
+    color: #777;
+    font-size: 12px;
+}
+
+/* Footer spacing */
+.public-footer-minimal {
+    margin-top: 55px;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+    .booking-progress-inner {
+        justify-content: center;
+        gap: 13px;
+    }
+
+    .booking-progress-step {
+        gap: 8px;
+    }
+
+    .booking-progress-step .step-label {
+        font-size: 12px;
+    }
+
+    .booking-progress-step .step-number {
+        width: 31px;
+        height: 31px;
+        flex-basis: 31px;
+        font-size: 14px;
+    }
+
+    .step-arrow {
+        font-size: 21px;
+    }
+
+    .booking-main {
+        width: min(760px, calc(100% - 36px));
+        margin-top: 35px;
+    }
+
+    .booking-layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .booking-ticket-panel {
+        min-height: auto;
+    }
+
+    .booking-ticket-panel > h1 {
+        margin-bottom: 35px;
+    }
+
+    .booking-summary-card {
+        position: static;
+    }
+}
+
+@media (max-width: 650px) {
+    .public-navbar {
+        min-height: 75px;
+    }
+
+    .public-navbar .locket-brand {
+        min-width: auto;
+    }
+
+    .public-navbar .locket-brand {
+        width: 165px;
+        height: 46px;
+    }
+
+    .public-nav-category {
+        font-size: 16px;
+    }
+
+    .booking-progress {
+        min-height: 60px;
+        padding: 9px 10px;
+    }
+
+    .booking-progress-inner {
+        gap: 7px;
+    }
+
+    .booking-progress-step {
+        flex-direction: column;
+        gap: 4px;
+        text-align: center;
+    }
+
+    .booking-progress-step .step-label {
+        max-width: 76px;
+        font-size: 9px;
+        line-height: 1.2;
+        white-space: normal;
+    }
+
+    .booking-progress-step .step-number {
+        width: 27px;
+        height: 27px;
+        flex-basis: 27px;
+        font-size: 12px;
+    }
+
+    .step-arrow {
+        align-self: center;
+        margin-top: -12px;
+        font-size: 17px;
+    }
+
+    .booking-main {
+        width: calc(100% - 24px);
+        margin-top: 24px;
+    }
+
+    .booking-ticket-panel {
+        padding: 23px 12px;
+    }
+
+    .booking-ticket-panel > h1 {
+        margin-bottom: 28px;
+        font-size: 25px;
+    }
+
+    .booking-ticket-list {
+        gap: 18px;
+    }
+
+    .booking-ticket-card {
+        padding: 12px 10px 14px;
+        border-radius: 12px;
+    }
+
+    .ticket-card-bottom {
+        align-items: flex-end;
+        padding-right: 4px;
+        padding-left: 4px;
+    }
+
+    .booking-quantity {
+        gap: 5px;
+    }
+
+    .booking-summary-card {
+        padding: 22px 15px 17px;
+    }
+
+    .booking-summary-card h2 {
+        margin-bottom: 22px;
+        font-size: 25px;
+    }
+
+    .booking-submit-button {
+        margin-top: 28px;
+    }
+}
+
+@media (max-width: 390px) {
+    .ticket-card-heading h2 {
+        font-size: 14px;
+    }
+
+    .ticket-price-block strong {
+        font-size: 13px;
+    }
+
+    .quantity-button {
+        width: 23px;
+    }
+}
+
+/* FIX: Ukuran logo LOCKET pada halaman booking */
+.public-navbar .locket-brand {
+    width: 230px !important;
+    min-width: 230px !important;
+    flex: 0 0 230px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+}
+
+.public-navbar .locket-brand img {
+    width: 230px !important;
+    max-width: none !important;
+    height: auto !important;
+    display: block;
+    object-fit: contain;
+}
