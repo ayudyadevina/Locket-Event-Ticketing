@@ -7,3 +7,6 @@ uploads/
 # Temporary files
 0
 locket-poster-review.txt
+
+#test
+*-test.php
